@@ -74,7 +74,7 @@ public class KLibMod {
 
 	@SubscribeEvent
 	public static void registerPackets(RegisterPayloadHandlersEvent event) {
-		var registrar = event.registrar("1");
+		var registrar = event.registrar("1").optional();
 		registrar.configurationToClient(SyncCustomRegistryMetaPayload.TYPE, SyncCustomRegistryMetaPayload.STREAM_CODEC, KLibMod::handleServerRegistryMeta);
 		registrar.configurationToServer(SyncCustomRegistriesTaskResponsePayload.TYPE, SyncCustomRegistriesTaskResponsePayload.STREAM_CODEC, KLibMod::handleClientSyncCustomRegistriesTaskResponse);
 		registrar.playToClient(SyncCustomRegistryValuesPayload.TYPE, SyncCustomRegistryValuesPayload.STREAM_CODEC, KLibMod::handleServerRegistryValues);
@@ -88,7 +88,9 @@ public class KLibMod {
 			registry.readMeta(Cast.to(info));
 		}
 
-		context.reply(SyncCustomRegistriesTaskResponsePayload.INSTANCE);
+		if (context.listener().hasChannel(SyncCustomRegistriesTaskResponsePayload.TYPE)) {
+			context.reply(SyncCustomRegistriesTaskResponsePayload.INSTANCE);
+		}
 	}
 
 	private static void handleServerRegistryValues(SyncCustomRegistryValuesPayload payload, IPayloadContext context) {
