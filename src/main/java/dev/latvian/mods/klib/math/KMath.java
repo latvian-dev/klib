@@ -528,4 +528,12 @@ public interface KMath {
 
 		return scaleReference[0];
 	}
+
+	static int nearestCeil(int value, int step) {
+		if (value % step == 0) {
+			return value;
+		} else {
+			return ((value + step) / step) * step;
+		}
+	}
 }

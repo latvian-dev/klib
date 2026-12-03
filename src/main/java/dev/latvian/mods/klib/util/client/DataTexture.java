@@ -6,11 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+import dev.latvian.mods.klib.math.KMath;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -28,8 +28,8 @@ public class DataTexture extends AbstractTexture implements Dumpable {
 	public DataTexture(String name, int expectedWidth, int expectedHeight) {
 		this.name = name;
 		this.expectedWidth = expectedWidth;
-		int width = Mth.ceil((expectedWidth + 1) / 4D) * 4;
-		int height = Mth.ceil((expectedHeight + 1) / 4D) * 4;
+		int width = KMath.nearestCeil(expectedWidth, 4);
+		int height = KMath.nearestCeil(expectedHeight, 4);
 		this.texture = RenderSystem.getDevice().createTexture(name, GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST, GpuFormat.RGBA8_UNORM, width, height, 1, 1);
 		this.textureView = RenderSystem.getDevice().createTextureView(texture);
 		this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -80,8 +80,8 @@ public class DataTexture extends AbstractTexture implements Dumpable {
 			return 0;
 		}
 
-		int width = Mth.ceil((columnCount + 1) / 4D) * 4;
-		int height = Mth.ceil((currentRow + 1) / 4D) * 4;
+		int width = KMath.nearestCeil(columnCount, 4);
+		int height = KMath.nearestCeil(currentRow, 4);
 
 		if (image == null || width > image.getWidth() || height > image.getHeight()) {
 			if (image != null) {
