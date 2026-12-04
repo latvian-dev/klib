@@ -2,17 +2,14 @@ package dev.latvian.mods.klib;
 
 import dev.latvian.mods.klib.command.KLibCommandArgumentTypes;
 import dev.latvian.mods.klib.core.KLibExtensions;
-import dev.latvian.mods.klib.environment.KLibEnvironmentAttributes;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
 import dev.latvian.mods.klib.net.SyncCustomRegistriesTask;
 import dev.latvian.mods.klib.net.SyncCustomRegistriesTaskResponsePayload;
 import dev.latvian.mods.klib.net.SyncCustomRegistryMetaPayload;
 import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
-import dev.latvian.mods.klib.particle.KLibParticles;
 import dev.latvian.mods.klib.platform.NeoPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
-import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
 import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
@@ -27,24 +24,32 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 @Mod(KLib.ID)
 @EventBusSubscriber(modid = KLib.ID)
 public class KLibMod {
 	public KLibMod(ModContainer mod, IEventBus bus) {
-		KLibExtensions.init();
+		KLibExtensions.init(
+			(server, clearTime, rainTime, raining, thundering) -> {
+				server.setWeatherParameters(clearTime, rainTime, raining, thundering);
+				return null;
+			},
+			(gameRules, rule, value, server) -> {
+				gameRules.set(rule, Cast.to(value), server);
+				return null;
+			}
+		);
+
 		PlatformHelper.INSTANCE = new NeoPlatformHelper(mod);
 		KLib.VERSION = mod.getModInfo().getVersion().toString();
 		KLibCommandArgumentTypes.REGISTRY.register(bus);
-		KLibParticles.init();
-		KLibEnvironmentAttributes.init();
+		KLibBuiltInRegistries.init();
 	}
 
 	@SubscribeEvent
@@ -62,9 +67,21 @@ public class KLibMod {
 		event.addListener(ID.klib("gradient"), new GradientImageLoader(RefType.SERVER));
 	}
 
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public static void serverAboutToStart(ServerAboutToStartEvent event) {
+		KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS = event.getServer().registryAccess();
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void serverStopped(ServerStoppedEvent event) {
+		KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS = KLibBuiltInRegistries.STATIC_REGISTRY_ACCESS;
+	}
+
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public static void syncDataPacks(OnDatapackSyncEvent event) {
-		event.getRelevantPlayers().forEach(CustomRegistry::syncAll);
+		if (event.getPlayer() == null) {
+			event.getRelevantPlayers().forEach(CustomRegistry::syncAll);
+		}
 	}
 
 	@SubscribeEvent
@@ -73,45 +90,26 @@ public class KLibMod {
 	}
 
 	@SubscribeEvent
-	public static void registerPackets(RegisterPayloadHandlersEvent event) {
-		var registrar = event.registrar("1").optional();
-		registrar.configurationToClient(SyncCustomRegistryMetaPayload.TYPE, SyncCustomRegistryMetaPayload.STREAM_CODEC, KLibMod::handleServerRegistryMeta);
-		registrar.configurationToServer(SyncCustomRegistriesTaskResponsePayload.TYPE, SyncCustomRegistriesTaskResponsePayload.STREAM_CODEC, KLibMod::handleClientSyncCustomRegistriesTaskResponse);
-		registrar.playToClient(SyncCustomRegistryValuesPayload.TYPE, SyncCustomRegistryValuesPayload.STREAM_CODEC, KLibMod::handleServerRegistryValues);
-	}
+	public static void registerConfigurationTasks(RegisterConfigurationTasksEvent event) {
+		var listener = (ServerConfigurationPacketListenerImpl) event.getListener();
 
-	private static void handleServerRegistryMeta(SyncCustomRegistryMetaPayload payload, IPayloadContext context) {
-		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
-
-		for (var registry : CustomRegistry.ALL.values()) {
-			var info = map.get(registry.registryId());
-			registry.readMeta(Cast.to(info));
+		for (var task : KLibBuiltInRegistries.CONFIGURATION_TASKS) {
+			event.register(task.apply(listener));
 		}
-
-		if (context.listener().hasChannel(SyncCustomRegistriesTaskResponsePayload.TYPE)) {
-			context.reply(SyncCustomRegistriesTaskResponsePayload.INSTANCE);
-		}
-	}
-
-	private static void handleServerRegistryValues(SyncCustomRegistryValuesPayload payload, IPayloadContext context) {
-		var registry = CustomRegistry.ALL.get(payload.info().registryId().intern());
-
-		if (registry != null) {
-			var registryAccess = context.player().registryAccess();
-			var platformType = PlatformHelper.INSTANCE.getPlatformOf(context.player());
-			registry.readValues(Cast.to(payload.info()), registryAccess, platformType);
-		}
-	}
-
-	private static void handleClientSyncCustomRegistriesTaskResponse(SyncCustomRegistriesTaskResponsePayload payload, IPayloadContext context) {
-		KLib.LOGGER.info("Registries synced to " + ((ServerConfigurationPacketListenerImpl) context.listener()).getOwner().name());
-		context.finishCurrentTask(SyncCustomRegistriesTask.TYPE);
 	}
 
 	@SubscribeEvent
-	public static void registerConfigurationTasks(RegisterConfigurationTasksEvent event) {
-		for (var task : KLibBuiltInRegistries.CONFIGURATION_TASKS) {
-			event.register(task.get());
-		}
+	public static void registerPackets(RegisterPayloadHandlersEvent event) {
+		var registrar = event.registrar("1").optional();
+		registrar.configurationToClient(SyncCustomRegistryMetaPayload.TYPE, SyncCustomRegistryMetaPayload.STREAM_CODEC);
+		registrar.configurationToServer(SyncCustomRegistriesTaskResponsePayload.TYPE, SyncCustomRegistriesTaskResponsePayload.STREAM_CODEC, KLibMod::handleClientSyncCustomRegistriesTaskResponse);
+		registrar.playToClient(SyncCustomRegistryValuesPayload.TYPE, SyncCustomRegistryValuesPayload.STREAM_CODEC);
+	}
+
+	private static void handleClientSyncCustomRegistriesTaskResponse(SyncCustomRegistriesTaskResponsePayload payload, IPayloadContext context) {
+		var listener = (ServerConfigurationPacketListenerImpl) context.listener();
+		KLibExtensions.set(listener, 1, payload.platformType());
+		KLib.LOGGER.info("Registries synced to " + listener.getOwner().name());
+		context.finishCurrentTask(SyncCustomRegistriesTask.TYPE);
 	}
 }

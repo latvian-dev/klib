@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.latvian.mods.klib.KLib;
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.codec.KLibCodecErrors;
 import dev.latvian.mods.klib.codec.KLibCodecs;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
@@ -18,7 +19,6 @@ import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.util.Cast;
-import dev.latvian.mods.klib.util.MiscUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
@@ -75,10 +75,10 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	public static void syncAll(Player player, S2CPacketConsumer callback) {
 		var registryAccess = player.registryAccess();
-		var platformType = PlatformHelper.INSTANCE.getPlatformOf(player);
+		var platformType = PlatformHelper.INSTANCE.getPlatform();
 
 		for (var registry : ALL.values()) {
-			callback.s2c(new SyncCustomRegistryValuesPayload(registry.writeValues(registryAccess, platformType)));
+			callback.s2c(new SyncCustomRegistryValuesPayload(platformType, registry.writeValues(registryAccess, platformType)));
 		}
 	}
 
@@ -408,7 +408,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 					override.rx.put(entry.index(), type);
 					override.tx.put(type, entry.index());
 				} else {
-					throw new NullPointerException("Missing type " + entry.key() + " on client side");
+					throw new NullPointerException("Missing type '" + entry.key() + "' of registry '" + info.registryId() + "' on client side");
 				}
 			}
 		}
@@ -780,10 +780,10 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 			}
 		} else if (index == 5) {
 			var tag = ByteBufCodecs.TAG.decode(buf);
-			var registryAccess = buf instanceof RegistryFriendlyByteBuf reg ? reg.registryAccess() : MiscUtils.STATIC_REGISTRY_ACCESS;
-			var ops = registryAccess.createSerializationContext(NbtOps.INSTANCE);
 
 			try {
+				var registryAccess = buf instanceof RegistryFriendlyByteBuf reg ? reg.registryAccess() : KLibBuiltInRegistries.getRegistryAccess();
+				var ops = registryAccess.createSerializationContext(NbtOps.INSTANCE);
 				return codec.parse(ops, tag).getOrThrow();
 			} catch (Exception ex) {
 				throw new IllegalArgumentException("Value " + registryId + ": Failed to decode from " + tag, ex);
@@ -844,12 +844,6 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		var ops = ctx.createSerializationContext(NbtOps.INSTANCE);
 		return new CustomRegistryArgument<>(ops, TagParser.create(ops), this);
-	}
-
-	public void syncValues(ServerPlayer player, S2CPacketConsumer callback) {
-		var registryAccess = player.registryAccess();
-		var platformType = PlatformHelper.INSTANCE.getPlatformOf(player);
-		callback.s2c(new SyncCustomRegistryValuesPayload(writeValues(registryAccess, platformType)));
 	}
 
 	@Override

@@ -1,16 +1,21 @@
 package dev.latvian.mods.klib.util;
 
 import dev.latvian.mods.klib.core.KLibExtensions;
+import dev.latvian.mods.klib.core.api.KLibBridge;
 import dev.latvian.mods.klib.platform.PlatformHelper;
+import dev.latvian.mods.klib.platform.PlatformType;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -54,5 +59,17 @@ public interface GameUtils {
 	static <T> T get(CommandSourceStack commandSourceStack, String key) {
 		Map<String, Object> map = KLibExtensions.get(commandSourceStack, 0);
 		return map == null || map.isEmpty() ? null : Cast.to(map.get(key));
+	}
+
+	static PlatformType getClientPlatform(ServerPlayer player) {
+		return KLibExtensions.get(player.connection, 1);
+	}
+
+	static void setWeatherParameters(MinecraftServer server, int clearTime, int rainTime, boolean raining, boolean thundering) {
+		KLibBridge.setWeatherParameters.apply(server, clearTime, rainTime, raining, thundering);
+	}
+
+	static <T> void setGameRule(GameRules gameRules, GameRule<T> rule, T value, MinecraftServer server) {
+		KLibBridge.setGameRule.apply(gameRules, rule, value, server);
 	}
 }

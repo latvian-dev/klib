@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public interface EasingTypeMixin {
 	@ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;xmap(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;"))
 	private static Codec<EasingType> klib$codec(Codec<EasingType> original) {
-		return Codec.lazyInitialized(() -> KLibBridge.EASING_TYPE_CODEC.apply(original));
+		return Codec.lazyInitialized(() -> KLibBridge.easingTypeCodec.apply(original));
 	}
 }

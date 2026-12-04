@@ -1,14 +1,22 @@
 package dev.latvian.mods.klib.core.api;
 
+import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ConfigurationTask;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.minecraft.util.EasingType;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 public class KLibBridge {
-	public static List<Supplier<ConfigurationTask>> CONFIGURATION_TASKS = List.of();
-	public static UnaryOperator<Codec<EasingType>> EASING_TYPE_CODEC = UnaryOperator.identity();
+	public static List<Function<ServerConfigurationPacketListenerImpl, ConfigurationTask>> configurationTasks;
+	public static UnaryOperator<Codec<EasingType>> easingTypeCodec;
+	public static Function5<MinecraftServer, Integer, Integer, Boolean, Boolean, Void> setWeatherParameters;
+	public static Function4<GameRules, GameRule<?>, Object, MinecraftServer, Void> setGameRule;
 }

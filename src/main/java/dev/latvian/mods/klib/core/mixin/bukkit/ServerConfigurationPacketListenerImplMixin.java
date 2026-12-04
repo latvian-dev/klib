@@ -20,8 +20,10 @@ public class ServerConfigurationPacketListenerImplMixin {
 
 	@Inject(method = "addOptionalTasks", at = @At("RETURN"))
 	private void vl$addOptionalTasks(CallbackInfo ci) {
-		for (var task : KLibBridge.CONFIGURATION_TASKS) {
-			configurationTasks.add(task.get());
+		var connection = (ServerConfigurationPacketListenerImpl) (Object) this;
+
+		for (var task : KLibBridge.configurationTasks) {
+			configurationTasks.add(task.apply(connection));
 		}
 	}
 }

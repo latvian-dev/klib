@@ -1,5 +1,6 @@
 package dev.latvian.mods.klib.platform;
 
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.block.BlockStatePalette;
 import dev.latvian.mods.klib.block.BlockStatePaletteTypeRegistryEvent;
 import dev.latvian.mods.klib.block.collection.BlockCollection;
@@ -32,7 +33,6 @@ import dev.latvian.mods.klib.registry.CustomRegistryCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.shape.Shape;
 import dev.latvian.mods.klib.shape.ShapeTypeRegistryEvent;
-import dev.latvian.mods.klib.util.MiscUtils;
 import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.klib.visual.Visual;
 import dev.latvian.mods.klib.visual.VisualTypeRegistryEvent;
@@ -43,7 +43,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.ModContainer;
@@ -51,6 +50,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
@@ -76,8 +76,13 @@ public class NeoPlatformHelper extends PlatformHelper {
 	}
 
 	@Override
-	public Side getSide() {
+	public Side getGameType() {
 		return FMLLoader.getCurrent().getDist().isClient() ? Side.CLIENT : Side.SERVER;
+	}
+
+	@Override
+	public Side getCurrentThreadType() {
+		return EffectiveSide.get().isClient() ? Side.CLIENT : Side.SERVER;
 	}
 
 	@Override
@@ -98,11 +103,6 @@ public class NeoPlatformHelper extends PlatformHelper {
 	@Override
 	public Path getModsDirectory() {
 		return FMLPaths.MODSDIR.get();
-	}
-
-	@Override
-	public PlatformType getPlatformOf(Player player) {
-		return PlatformType.NEOFORGE; // FIXME
 	}
 
 	@Override
@@ -130,7 +130,7 @@ public class NeoPlatformHelper extends PlatformHelper {
 		if (parent instanceof RegistryFriendlyByteBuf r) {
 			return new NeoKLibByteBuf(parent, r.registryAccess(), r.getConnectionType());
 		} else {
-			return new NeoKLibByteBuf(parent, MiscUtils.STATIC_REGISTRY_ACCESS, ConnectionType.NEOFORGE);
+			return new NeoKLibByteBuf(parent, KLibBuiltInRegistries.getRegistryAccess(), ConnectionType.NEOFORGE);
 		}
 	}
 

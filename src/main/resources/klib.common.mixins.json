@@ -16,6 +16,7 @@
 		"MinecraftServerMixin",
 		"PlayerMixin",
 		"ServerCommonPacketListenerImplMixin",
+		"ServerGamePacketListenerImplMixin",
 		"UseOnContextMixin"
 	],
 	"client": [

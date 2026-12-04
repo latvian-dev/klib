@@ -1,6 +1,7 @@
 package dev.latvian.mods.klib.client;
 
 import dev.latvian.mods.klib.KLib;
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
 import dev.latvian.mods.klib.icon.AtlasSpriteIcon;
 import dev.latvian.mods.klib.icon.ItemIcon;
@@ -11,10 +12,15 @@ import dev.latvian.mods.klib.icon.renderer.IconRenderingRegistryEvent;
 import dev.latvian.mods.klib.icon.renderer.ItemIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.SimpleColorIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.TextureIconRenderState;
+import dev.latvian.mods.klib.net.SyncCustomRegistriesTaskResponsePayload;
+import dev.latvian.mods.klib.net.SyncCustomRegistryMetaPayload;
+import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
 import dev.latvian.mods.klib.platform.NeoClientPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
+import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
 import dev.latvian.mods.klib.registry.RefType;
+import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.visual.LineVisual;
 import dev.latvian.mods.klib.visual.ShapeVisual;
@@ -23,6 +29,8 @@ import dev.latvian.mods.klib.visual.renderer.LineVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.ShapeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.TexturedCubeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.VisualRenderingRegistryEvent;
+import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
+import net.minecraft.core.RegistryAccess;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,6 +42,12 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Mod(value = KLib.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = KLib.ID, value = Dist.CLIENT)
@@ -59,6 +73,58 @@ public class KLibClientMod {
 	}
 
 	@SubscribeEvent
+	public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+		event.register(SyncCustomRegistryMetaPayload.TYPE, KLibClientMod::handleServerRegistryMeta);
+		event.register(SyncCustomRegistryValuesPayload.TYPE, KLibClientMod::handleServerRegistryValues);
+	}
+
+	private static void handleServerRegistryMeta(SyncCustomRegistryMetaPayload payload, IPayloadContext context) {
+		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
+
+		for (var registry : CustomRegistry.ALL.values()) {
+			var info = map.get(registry.registryId());
+			registry.readMeta(Cast.to(info));
+		}
+
+		var registryAccess = ((ClientConfigurationPacketListenerImpl) context.listener()).receivedRegistries;
+		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
+
+		for (var info : payload.values()) {
+			var registry = CustomRegistry.ALL.get(info.registryId().intern());
+
+			if (registry != null) {
+				registry.readValues(Cast.to(info), registryAccess, payload.platformType());
+			}
+		}
+
+		if (context.listener().hasChannel(SyncCustomRegistriesTaskResponsePayload.TYPE)) {
+			context.reply(new SyncCustomRegistriesTaskResponsePayload(PlatformHelper.INSTANCE.getPlatform()));
+		}
+	}
+
+	private static void handleServerRegistryValues(SyncCustomRegistryValuesPayload payload, IPayloadContext context) {
+		var registry = CustomRegistry.ALL.get(payload.info().registryId().intern());
+
+		if (registry != null) {
+			var registryAccess = context.player().registryAccess();
+			registry.readValues(Cast.to(payload.info()), registryAccess, payload.platformType());
+		}
+	}
+
+	@SubscribeEvent
+	public static void clientTagsPacketReceived(TagsUpdatedEvent.ClientPacketReceived event) {
+		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = (RegistryAccess.Frozen) event.getRegistries();
+	}
+
+	@SubscribeEvent
+	public static void disconnectedEvent(ClientPlayerNetworkEvent.LoggingOut event) {
+		if (event.getConnection() != null) {
+			KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = KLibBuiltInRegistries.STATIC_REGISTRY_ACCESS;
+			CustomRegistry.release();
+		}
+	}
+
+	@SubscribeEvent
 	public static void registerIconRendering(IconRenderingRegistryEvent event) {
 		event.register(SimpleColorIcon.TYPE, SimpleColorIconRenderState::new, SimpleColorIconRenderState::extract, SimpleColorIconRenderState::draw);
 		event.register(TextureIcon.TYPE, TextureIconRenderState::new, TextureIconRenderState::extract, TextureIconRenderState::draw);
@@ -71,10 +137,5 @@ public class KLibClientMod {
 		event.register(ShapeVisual.TYPE, ShapeVisualRenderState::new, ShapeVisualRenderState::extract);
 		event.register(TexturedCubeVisual.TYPE, TexturedCubeVisualRenderState::new, TexturedCubeVisualRenderState::extract);
 		event.register(LineVisual.TYPE, LineVisualRenderState::new, LineVisualRenderState::extract);
-	}
-
-	@SubscribeEvent
-	public static void disconnectedEvent(ClientPlayerNetworkEvent.LoggingOut event) {
-		CustomRegistry.release();
 	}
 }

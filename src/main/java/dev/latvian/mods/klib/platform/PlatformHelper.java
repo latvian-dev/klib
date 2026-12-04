@@ -1,6 +1,7 @@
 package dev.latvian.mods.klib.platform;
 
 import dev.latvian.mods.klib.KLib;
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.block.BlockStatePalette;
 import dev.latvian.mods.klib.block.collection.BlockCollection;
 import dev.latvian.mods.klib.block.filter.BlockFilter;
@@ -23,7 +24,6 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.shape.Shape;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.GameUtils;
-import dev.latvian.mods.klib.util.MiscUtils;
 import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.klib.visual.Visual;
 import dev.latvian.mods.klib.volume.Volume;
@@ -63,7 +63,11 @@ public class PlatformHelper {
 		return PlatformType.OTHER;
 	}
 
-	public Side getSide() {
+	public Side getGameType() {
+		return Side.SERVER;
+	}
+
+	public Side getCurrentThreadType() {
 		return Side.SERVER;
 	}
 
@@ -87,10 +91,6 @@ public class PlatformHelper {
 		return getGameDirectory().resolve("local");
 	}
 
-	public PlatformType getPlatformOf(Player player) {
-		return PlatformType.OTHER; // FIXME
-	}
-
 	public PlatformType getPlatformOf(ByteBuf buf) {
 		return PlatformType.OTHER;
 	}
@@ -107,8 +107,7 @@ public class PlatformHelper {
 		if (parent instanceof RegistryFriendlyByteBuf r) {
 			return createBuffer(source, r.registryAccess(), getPlatformOf(parent));
 		} else {
-			return createBuffer(source, MiscUtils.STATIC_REGISTRY_ACCESS, getPlatformOf(parent));
-
+			return createBuffer(source, KLibBuiltInRegistries.getRegistryAccess(), getPlatformOf(parent));
 		}
 	}
 
@@ -124,7 +123,7 @@ public class PlatformHelper {
 		if (source instanceof RegistryFriendlyByteBuf r) {
 			return new VanillaKLibByteBuf(source, r.registryAccess());
 		} else {
-			return new VanillaKLibByteBuf(source, MiscUtils.STATIC_REGISTRY_ACCESS);
+			return new VanillaKLibByteBuf(source, KLibBuiltInRegistries.getRegistryAccess());
 		}
 	}
 
