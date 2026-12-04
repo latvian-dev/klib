@@ -19,6 +19,7 @@ import dev.latvian.mods.klib.platform.NeoClientPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
+import dev.latvian.mods.klib.registry.CustomRegistryUpdateCallback;
 import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
@@ -93,7 +94,7 @@ public class KLibClientMod {
 			var registry = CustomRegistry.ALL.get(info.registryId().intern());
 
 			if (registry != null) {
-				registry.readValues(Cast.to(info), registryAccess, payload.platformType());
+				registry.readValues(Cast.to(info), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG);
 			}
 		}
 
@@ -107,7 +108,7 @@ public class KLibClientMod {
 
 		if (registry != null) {
 			var registryAccess = context.player().registryAccess();
-			registry.readValues(Cast.to(payload.info()), registryAccess, payload.platformType());
+			registry.readValues(Cast.to(payload.info()), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY);
 		}
 	}
 

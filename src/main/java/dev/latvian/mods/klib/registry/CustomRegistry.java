@@ -417,10 +417,10 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	public void updateValues(Collection<? extends Map.Entry<String, ? extends V>> entries, RefType refType) {
-		updateValues(entries, refType, false);
+		updateValues(entries, refType, refType == RefType.SERVER ? CustomRegistryUpdateCallback.Type.SERVER : CustomRegistryUpdateCallback.Type.CLIENT);
 	}
 
-	private synchronized void updateValues(Collection<? extends Map.Entry<String, ? extends V>> entries, RefType refType, boolean remote) {
+	private synchronized void updateValues(Collection<? extends Map.Entry<String, ? extends V>> entries, RefType refType, CustomRegistryUpdateCallback.Type updateType) {
 		Map<String, Ref<V>> valueMap;
 
 		if (refType == RefType.SERVER) {
@@ -458,12 +458,12 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 			}
 		}
 
-		for (var callback : onUpdate) {
-			callback.onUpdate(valueList, remote ? CustomRegistryUpdateCallback.Type.REMOTE : refType == RefType.SERVER ? CustomRegistryUpdateCallback.Type.SERVER : CustomRegistryUpdateCallback.Type.CLIENT);
-		}
+		onUpdate(updateType);
+	}
 
-		if (refType == RefType.SERVER) {
-			// send update packet?
+	public void onUpdate(CustomRegistryUpdateCallback.Type type) {
+		for (var callback : onUpdate) {
+			callback.onUpdate(valueList, type);
 		}
 	}
 
@@ -537,7 +537,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public synchronized void readValues(CustomRegistryValueInfo info, RegistryAccess registryAccess, PlatformType platformType) {
+	public synchronized void readValues(CustomRegistryValueInfo info, RegistryAccess registryAccess, PlatformType platformType, CustomRegistryUpdateCallback.Type updateType) {
 		var entries = new ArrayList<Map.Entry<String, V>>();
 
 		CustomRegistryValueNetworkMap<V> override = CustomRegistryValueNetworkMap.create(info.valueInfos().size());
@@ -574,7 +574,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		networkValueMapOverride = override;
 
-		updateValues(entries, RefType.SERVER, true);
+		updateValues(entries, RefType.SERVER, updateType);
 	}
 
 	@Nullable
