@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.core.api.bukkit;
 
-import dev.latvian.mods.klib.KLibBuiltInRegistries;
+import dev.latvian.mods.klib.core.api.KLibBridge;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -73,7 +73,7 @@ public interface KLibClientboundCustomPayloadPacket {
 			return payload;
 		}
 
-		var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS);
+		var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), KLibBridge.serverRegistryAccess.get());
 
 		try {
 			var codec = findCodec(payload.getClass()).orElse(null);

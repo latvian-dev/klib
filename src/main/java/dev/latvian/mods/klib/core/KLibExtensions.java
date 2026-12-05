@@ -6,6 +6,7 @@ import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.core.api.KLibObject;
 import dev.latvian.mods.klib.interpolation.WrappedEasingType;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -15,6 +16,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public class KLibExtensions {
@@ -49,6 +51,7 @@ public class KLibExtensions {
 			setMethodHandle = lookup.findVirtual(c, "klib$set", MethodType.methodType(void.class, int.class, Object.class));
 
 			var b = findClass("dev.latvian.mods.klib.core.api.KLibBridge");
+			lookup.findStaticVarHandle(b, "serverRegistryAccess", Supplier.class).set((Supplier<RegistryAccess.Frozen>) () -> KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS);
 			lookup.findStaticVarHandle(b, "configurationTasks", List.class).set(KLibBuiltInRegistries.CONFIGURATION_TASKS);
 			lookup.findStaticVarHandle(b, "easingTypeCodec", UnaryOperator.class).set(WrappedEasingType.wrap());
 			lookup.findStaticVarHandle(b, "setWeatherParameters", Function5.class).set(setWeatherParameters);
