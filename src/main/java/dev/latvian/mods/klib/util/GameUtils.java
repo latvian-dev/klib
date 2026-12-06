@@ -61,6 +61,7 @@ public interface GameUtils {
 		return map == null || map.isEmpty() ? null : Cast.to(map.get(key));
 	}
 
+	@Nullable
 	static PlatformType getClientPlatform(ServerPlayer player) {
 		return KLibExtensions.get(player.connection, 1);
 	}

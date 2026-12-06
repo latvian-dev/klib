@@ -59,7 +59,7 @@ public class KLibExtensions {
 			lookup.findStaticVarHandle(b, "easingTypeCodec", UnaryOperator.class).set(WrappedEasingType.wrap());
 			lookup.findStaticVarHandle(b, "setWeatherParameters", Function5.class).set(setWeatherParameters);
 			lookup.findStaticVarHandle(b, "setGameRule", Function4.class).set(setGameRule);
-			lookup.findStaticVarHandle(b, "initServerGamePacketListenerImpl", BiConsumer.class).set((BiConsumer<ServerGamePacketListenerImpl, PacketListener>) (game, config) -> KLibExtensions.set(game, 1, KLibExtensions.get(config, 1)));
+			lookup.findStaticVarHandle(b, "initServerGamePacketListenerImpl", BiConsumer.class).set((BiConsumer<ServerGamePacketListenerImpl, PacketListener>) (game, config) -> KLibExtensions.set(game, 1, config == null ? null : KLibExtensions.get(config, 1)));
 
 			KLib.LOGGER.info("KLibExtensions initialized");
 		} catch (Throwable ex) {
