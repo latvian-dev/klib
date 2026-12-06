@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.core.mixin.common;
 
-import dev.latvian.mods.klib.core.KLibExtensions;
+import dev.latvian.mods.klib.core.api.KLibBridge;
 import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ServerGamePacketListenerImplMixin {
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void klib$init(MinecraftServer server, Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
-		KLibExtensions.set(this, 1, KLibExtensions.get(connection.getPacketListener(), 1));
+		KLibBridge.initServerGamePacketListenerImpl.accept((ServerGamePacketListenerImpl) (Object) this, connection.getPacketListener());
 	}
 }

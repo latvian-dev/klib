@@ -7,7 +7,9 @@ import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.core.api.KLibObject;
 import dev.latvian.mods.klib.interpolation.WrappedEasingType;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.PacketListener;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -15,6 +17,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -56,6 +59,7 @@ public class KLibExtensions {
 			lookup.findStaticVarHandle(b, "easingTypeCodec", UnaryOperator.class).set(WrappedEasingType.wrap());
 			lookup.findStaticVarHandle(b, "setWeatherParameters", Function5.class).set(setWeatherParameters);
 			lookup.findStaticVarHandle(b, "setGameRule", Function4.class).set(setGameRule);
+			lookup.findStaticVarHandle(b, "initServerGamePacketListenerImpl", BiConsumer.class).set((BiConsumer<ServerGamePacketListenerImpl, PacketListener>) (game, config) -> KLibExtensions.set(game, 1, KLibExtensions.get(config, 1)));
 
 			KLib.LOGGER.info("KLibExtensions initialized");
 		} catch (Throwable ex) {
