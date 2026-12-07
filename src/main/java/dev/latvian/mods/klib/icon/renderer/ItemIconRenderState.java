@@ -1,5 +1,6 @@
 package dev.latvian.mods.klib.icon.renderer;
 
+import com.mojang.math.Axis;
 import dev.latvian.mods.klib.icon.ItemIcon;
 import dev.latvian.mods.klib.render.SubmitContext;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,6 @@ public class ItemIconRenderState extends IconRenderState {
 	}
 
 	public ItemStackRenderState stackRenderState;
-	public int outlineColor;
 
 	public static IconRenderState extract(Minecraft mc, ItemStack stack, ItemIconRenderState state, @Nullable ItemOwner itemOwner) {
 		if (stack.isEmpty()) {
@@ -26,13 +26,12 @@ public class ItemIconRenderState extends IconRenderState {
 			state.stackRenderState = new ItemStackRenderState();
 		}
 
-		mc.getItemModelResolver().updateForTopItem(state.stackRenderState, stack, ItemDisplayContext.GROUND, mc.level, itemOwner, 0);
+		mc.getItemModelResolver().updateForTopItem(state.stackRenderState, stack, ItemDisplayContext.GUI, mc.level, itemOwner, 0);
 
 		if (state.stackRenderState.isEmpty()) {
 			return null;
 		}
 
-		state.outlineColor = 0;
 		return state;
 	}
 
@@ -42,11 +41,14 @@ public class ItemIconRenderState extends IconRenderState {
 	}
 
 	@Override
-	public void submit(SubmitContext ctx) {
-		ctx.push(x, y - 0.25D, z);
-		ctx.rotate(rotation);
-		ctx.scale(scale * 1.75F);
-		stackRenderState.submit(ctx.poseStack(), ctx.collector(), light, overlay, outlineColor);
-		ctx.pop();
+	public void submitIcon(SubmitContext ctx) {
+		var ms = ctx.poseStack();
+		ms.pushPose();
+		ms.scale(1F, 1F, 0.125F);
+		ms.last().normal().identity();
+		ms.last().normal().rotate(Axis.ZP.rotationDegrees(45F));
+		ms.last().normal().rotate(Axis.YP.rotationDegrees(157.5F));
+		stackRenderState.submit(ms, ctx.collector(), light, overlay, outlineColor);
+		ms.popPose();
 	}
 }

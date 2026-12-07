@@ -5,6 +5,7 @@ import dev.latvian.mods.klib.util.client.EntityRenderTypes;
 import dev.latvian.mods.klib.util.client.ImageUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -14,23 +15,10 @@ public class SpriteRenderState {
 	public UV uv;
 	public TransparencyLevel transparency;
 
-	public void extract(Minecraft mc, SpriteId spriteId) {
-		var s = mc.getAtlasManager().get(spriteId);
-		texture = s.atlasLocation();
-		uv = new UV(s.getU0(), s.getV0(), s.getU1(), s.getV1());
-		transparency = ImageUtils.from(s.contents().transparency());
-	}
-
-	public void extract(Minecraft mc, AtlasSprite sprite) {
-		extract(mc, new SpriteId(sprite.atlas(), sprite.sprite()));
-	}
-
-	public void extract(Minecraft mc, SpriteKey sprite) {
-		if (sprite.isSpecial()) {
-			extract(sprite.sprite());
-		} else {
-			extract(mc, new SpriteId(sprite.atlas(), sprite.sprite()));
-		}
+	public void extract(TextureAtlasSprite sprite) {
+		texture = sprite.atlasLocation();
+		uv = new UV(sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1());
+		transparency = ImageUtils.from(sprite.contents().transparency());
 	}
 
 	public void extract(Identifier tex) {
@@ -42,6 +30,25 @@ public class SpriteRenderState {
 	public void max(TransparencyLevel level) {
 		transparency = transparency.max(level);
 	}
+
+	public void extract(Minecraft mc, SpriteId spriteId) {
+		extract(mc.getAtlasManager().get(spriteId));
+	}
+
+	public void extract(Minecraft mc, AtlasSprite sprite) {
+		var atlas = mc.getAtlasManager().getAtlasOrThrow(sprite.atlas());
+		extract(atlas.getSprite(sprite.sprite()));
+	}
+
+	public void extract(Minecraft mc, SpriteKey sprite) {
+		if (sprite.isSpecial()) {
+			extract(sprite.sprite());
+		} else {
+			var atlas = mc.getAtlasManager().getAtlasOrThrow(sprite.atlas());
+			extract(atlas.getSprite(sprite.sprite()));
+		}
+	}
+
 
 	public TransparencyLevel getTransparencyLevel(TransparencyLevel base) {
 		return transparency == null ? base : transparency.max(base);

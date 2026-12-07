@@ -35,7 +35,7 @@ public interface KLibClientParticles {
 		event.registerSpecial(KLibParticles.SHAPE.get(), ShapeParticle::new);
 		event.registerSpecial(KLibParticles.LINE.get(), LineParticle::new);
 		event.registerSpecial(KLibParticles.TEXT.get(), TextParticle::new);
-		event.registerSpecial(KLibParticles.ITEM.get(), ItemParticle::new);
+		event.registerSpecial(KLibParticles.ICON.get(), IconParticle::new);
 	}
 
 	@SubscribeEvent

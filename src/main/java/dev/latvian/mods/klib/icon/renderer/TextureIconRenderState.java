@@ -5,6 +5,7 @@ import dev.latvian.mods.klib.icon.TextureIcon;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.texture.SpriteRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -44,11 +45,7 @@ public class TextureIconRenderState extends IconRenderState {
 	}
 
 	@Override
-	public void submit(SubmitContext ctx) {
-		ctx.push(x, y, z);
-		ctx.rotate(rotation);
-		ctx.scale(scale);
-
+	public void submitIcon(SubmitContext ctx) {
 		ctx.submit(sprite.getEntityRenderType(true, ARGB.alpha(color)), (pose, buffer) -> {
 			var n = pose.transformNormal(0F, 1F, 0F, new Vector3f());
 			buffer.addVertex(pose, -0.5F, -0.5F, 0F).setColor(color).setUv(sprite.uv.u0(), sprite.uv.v1()).setLight(light).setOverlay(overlay).setNormal(n.x, n.y, n.z);
@@ -57,6 +54,13 @@ public class TextureIconRenderState extends IconRenderState {
 			buffer.addVertex(pose, -0.5F, 0.5F, 0F).setColor(color).setUv(sprite.uv.u0(), sprite.uv.v0()).setLight(light).setOverlay(overlay).setNormal(n.x, n.y, n.z);
 		});
 
-		ctx.pop();
+		if (outlineColor != 0) {
+			ctx.submit(RenderTypes.outline(sprite.texture), (pose, buffer) -> {
+				buffer.addVertex(pose, -0.5F, -0.5F, 0F).setUv(sprite.uv.u0(), sprite.uv.v1()).setColor(outlineColor);
+				buffer.addVertex(pose, 0.5F, -0.5F, 0F).setUv(sprite.uv.u1(), sprite.uv.v1()).setColor(outlineColor);
+				buffer.addVertex(pose, 0.5F, 0.5F, 0F).setUv(sprite.uv.u1(), sprite.uv.v0()).setColor(outlineColor);
+				buffer.addVertex(pose, -0.5F, 0.5F, 0F).setUv(sprite.uv.u0(), sprite.uv.v0()).setColor(outlineColor);
+			});
+		}
 	}
 }

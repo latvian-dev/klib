@@ -2,7 +2,7 @@ package dev.latvian.mods.klib.util.client;
 
 import dev.latvian.mods.klib.color.TransparencyLevel;
 import dev.latvian.mods.klib.render.KLibRenderPipelines;
-import dev.latvian.mods.klib.util.Empty;
+import dev.latvian.mods.klib.texture.KLibTextures;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -13,10 +13,10 @@ import net.minecraft.util.Util;
 import java.util.function.Function;
 
 public interface EntityRenderTypes {
-	RenderType WHITE = RenderTypes.entitySolid(Empty.TEXTURE.texturePath());
-	RenderType WHITE_NO_CULL = RenderTypes.entityCutout(Empty.TEXTURE.texturePath());
-	RenderType WHITE_TRANSLUCENT = RenderTypes.entityTranslucentCull(Empty.TEXTURE.texturePath());
-	RenderType WHITE_TRANSLUCENT_NO_CULL = RenderTypes.entityTranslucent(Empty.TEXTURE.texturePath());
+	RenderType WHITE = RenderTypes.entitySolid(KLibTextures.WHITE.texturePath());
+	RenderType WHITE_NO_CULL = RenderTypes.entityCutout(KLibTextures.WHITE.texturePath());
+	RenderType WHITE_TRANSLUCENT = RenderTypes.entityTranslucentCull(KLibTextures.WHITE.texturePath());
+	RenderType WHITE_TRANSLUCENT_NO_CULL = RenderTypes.entityTranslucent(KLibTextures.WHITE.texturePath());
 
 	Function<Identifier, RenderType> ENTITY_SOLID_NO_CULL = Util.memoize(texture -> RenderType.create(
 		"klib_entity_solid_no_cull",

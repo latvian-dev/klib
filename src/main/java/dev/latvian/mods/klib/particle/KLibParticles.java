@@ -47,5 +47,5 @@ public interface KLibParticles {
 	Supplier<ParticleType<ShapeParticleOptions>> SHAPE = register(ID.klib("shape"), () -> ShapeParticleOptions.MAP_CODEC, () -> ShapeParticleOptions.STREAM_CODEC);
 	Supplier<ParticleType<LineParticleOptions>> LINE = register(ID.klib("line"), () -> LineParticleOptions.MAP_CODEC, () -> LineParticleOptions.STREAM_CODEC);
 	Supplier<ParticleType<TextParticleOptions>> TEXT = register(ID.klib("text"), () -> TextParticleOptions.MAP_CODEC, () -> TextParticleOptions.STREAM_CODEC);
-	Supplier<ParticleType<ItemParticleOptions>> ITEM = register(ID.klib("item"), () -> ItemParticleOptions.MAP_CODEC, () -> ItemParticleOptions.STREAM_CODEC);
+	Supplier<ParticleType<IconParticleOptions>> ICON = register(ID.klib("icon"), () -> IconParticleOptions.MAP_CODEC, () -> IconParticleOptions.STREAM_CODEC);
 }

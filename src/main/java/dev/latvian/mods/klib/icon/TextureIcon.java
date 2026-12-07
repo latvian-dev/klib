@@ -20,7 +20,7 @@ public record TextureIcon(
 	public static final DynamicType<RegistryFriendlyByteBuf, Icon> TYPE = DynamicType.create(
 		"texture",
 		RecordCodecBuilder.mapCodec(i -> i.group(
-			ClientAsset.ResourceTexture.CODEC.fieldOf("texture").forGetter(TextureIcon::texture),
+			ClientAsset.ResourceTexture.DEFAULT_FIELD_CODEC.forGetter(TextureIcon::texture),
 			UV.CODEC.optionalFieldOf("uv", UV.FULL).forGetter(TextureIcon::uv),
 			Codec.BOOL.optionalFieldOf("translucent", false).forGetter(TextureIcon::translucent),
 			Color.CODEC.optionalFieldOf("tint", Color.WHITE).forGetter(TextureIcon::color)

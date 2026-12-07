@@ -13,5 +13,8 @@
 	],
 	"com/mojang/blaze3d/vertex/VertexConsumer": [
 		"dev/latvian/mods/klib/core/api/client/KLibVertexConsumer"
+	],
+	"net/minecraft/client/renderer/texture/ReloadableTexture": [
+		"dev/latvian/mods/klib/core/api/client/KLibReloadableTexture"
 	]
 }

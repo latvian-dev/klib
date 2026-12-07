@@ -2,6 +2,7 @@ package dev.latvian.mods.klib.icon.renderer;
 
 import dev.latvian.mods.klib.color.TransparencyLevel;
 import dev.latvian.mods.klib.icon.SimpleColorIcon;
+import dev.latvian.mods.klib.render.KLibRenderTypes;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.util.client.EntityRenderTypes;
 import net.minecraft.util.ARGB;
@@ -35,11 +36,7 @@ public class SimpleColorIconRenderState extends IconRenderState {
 	}
 
 	@Override
-	public void submit(SubmitContext ctx) {
-		ctx.push(x, y, z);
-		ctx.rotate(rotation);
-		ctx.scale(scale);
-
+	public void submitIcon(SubmitContext ctx) {
 		ctx.submit(EntityRenderTypes.whiteCull(translucent), (pose, buffer) -> {
 			var n = pose.transformNormal(0F, 1F, 0F, new Vector3f());
 			buffer.addVertex(pose, -0.5F, -0.5F, 0F).setColor(argb).setUv(0F, 1F).setLight(light).setOverlay(overlay).setNormal(n.x, n.y, n.z);
@@ -48,6 +45,14 @@ public class SimpleColorIconRenderState extends IconRenderState {
 			buffer.addVertex(pose, -0.5F, 0.5F, 0F).setColor(argb).setUv(0F, 0F).setLight(light).setOverlay(overlay).setNormal(n.x, n.y, n.z);
 		});
 
-		ctx.pop();
+		if (outlineColor != 0) {
+			ctx.submit(KLibRenderTypes.WHITE_OUTLINE_CULL, (pose, buffer) -> {
+				var n = pose.transformNormal(0F, 1F, 0F, new Vector3f());
+				buffer.addVertex(pose, -0.5F, -0.5F, 0F).setUv(0F, 1F).setColor(outlineColor);
+				buffer.addVertex(pose, 0.5F, -0.5F, 0F).setUv(1F, 1F).setColor(outlineColor);
+				buffer.addVertex(pose, 0.5F, 0.5F, 0F).setUv(1F, 0F).setColor(outlineColor);
+				buffer.addVertex(pose, -0.5F, 0.5F, 0F).setUv(0F, 0F).setColor(outlineColor);
+			});
+		}
 	}
 }
