@@ -8,9 +8,17 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3f;
 import org.jspecify.annotations.Nullable;
 
 public class ItemIconRenderState extends IconRenderState {
+	private static final Matrix3f NORMAL_MATRIX = new Matrix3f();
+
+	static {
+		NORMAL_MATRIX.rotate(Axis.ZP.rotationDegrees(45F));
+		NORMAL_MATRIX.rotate(Axis.YP.rotationDegrees(157.5F));
+	}
+
 	public static void draw(ItemIcon icon, IconGuiExtractContext ctx) {
 		ctx.graphics().fakeItem(icon.stack(), ctx.x() - 8, ctx.y() - 8);
 	}
@@ -45,9 +53,7 @@ public class ItemIconRenderState extends IconRenderState {
 		var ms = ctx.poseStack();
 		ms.pushPose();
 		ms.scale(1F, 1F, 0.125F);
-		ms.last().normal().identity();
-		ms.last().normal().rotate(Axis.ZP.rotationDegrees(45F));
-		ms.last().normal().rotate(Axis.YP.rotationDegrees(157.5F));
+		ms.last().normal().set(NORMAL_MATRIX);
 		stackRenderState.submit(ms, ctx.collector(), light, overlay, outlineColor);
 		ms.popPose();
 	}
