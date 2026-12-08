@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.visual.EmptyVisual;
 import dev.latvian.mods.klib.visual.Visual;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record VisualRenderer<V extends Visual, S extends VisualRenderState>(StateFactory<S> stateFactory, StateExtractor<V, S> stateExtractor) {
 	@FunctionalInterface

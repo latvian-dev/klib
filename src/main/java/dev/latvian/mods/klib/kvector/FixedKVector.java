@@ -7,7 +7,7 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record FixedKVector(Vec3 vec) implements KVector, PrefersDirectCodec {
 	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
@@ -56,7 +56,7 @@ public record FixedKVector(Vec3 vec) implements KVector, PrefersDirectCodec {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return vec.toString();
 	}
 }

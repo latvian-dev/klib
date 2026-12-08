@@ -8,7 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.latvian.mods.klib.command.EnumCommandName;
 import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.server.command.EnumArgument;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,7 +50,7 @@ public abstract class EnumArgumentMixin<T extends Enum<T>> {
 	}
 
 	@WrapOperation(method = "parse(Lcom/mojang/brigadier/StringReader;)Ljava/lang/Enum;", at = @At(value = "INVOKE", target = "Ljava/lang/Enum;valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;"))
-	private T klib$betterName(@NotNull Class<T> enumClass, @NotNull String name, Operation<T> original) {
+	private T klib$betterName(@NonNull Class<T> enumClass, @NonNull String name, Operation<T> original) {
 		var map = klib$enumValues();
 
 		for (var entry : map.entrySet()) {

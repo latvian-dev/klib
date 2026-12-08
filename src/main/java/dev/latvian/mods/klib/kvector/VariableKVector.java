@@ -7,8 +7,8 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record VariableKVector(String name) implements KVector {
 	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
@@ -48,7 +48,7 @@ public record VariableKVector(String name) implements KVector {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "#" + name;
 	}

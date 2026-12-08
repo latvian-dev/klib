@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.io;
 
 import net.minecraft.server.packs.resources.IoSupplier;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -19,7 +19,7 @@ public record StringIoSupplier(String data) implements IoSupplier<InputStream> {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return data;
 	}
 }

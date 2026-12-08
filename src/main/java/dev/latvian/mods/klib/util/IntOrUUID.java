@@ -11,8 +11,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -123,7 +123,7 @@ public sealed interface IntOrUUID permits IntOrUUID.IntImpl, IntOrUUID.UUIDImpl 
 		}
 
 		@Override
-		public @NotNull String toString() {
+		public @NonNull String toString() {
 			return value.toString();
 		}
 	}

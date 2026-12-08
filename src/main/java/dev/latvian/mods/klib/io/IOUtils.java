@@ -4,7 +4,7 @@ import dev.latvian.mods.klib.KLib;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;

@@ -7,7 +7,7 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record FadeOutKNumber(Ref<KNumber> progress, Ref<KNumber> at, EasingType ease) implements KNumber {
 	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(

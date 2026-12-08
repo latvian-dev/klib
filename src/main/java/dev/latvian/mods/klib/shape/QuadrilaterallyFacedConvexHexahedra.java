@@ -15,10 +15,10 @@ import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Iterator;
@@ -160,7 +160,7 @@ public class QuadrilaterallyFacedConvexHexahedra implements Shape, Consumer<Cons
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public Iterator<Face> iterator() {
 		return Arrays.asList(faces).iterator();
 	}

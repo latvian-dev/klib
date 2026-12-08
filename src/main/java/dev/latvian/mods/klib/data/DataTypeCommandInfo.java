@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.data;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record DataTypeCommandInfo<T>(
 	DataType<?> dataType,

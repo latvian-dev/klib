@@ -4,7 +4,7 @@ import dev.latvian.mods.klib.io.FileInfo;
 import dev.latvian.mods.klib.io.IOUtils;
 import dev.latvian.mods.klib.io.bytes.ByteInput;
 import dev.latvian.mods.klib.io.bytes.ByteOutput;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;

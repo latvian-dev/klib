@@ -10,7 +10,7 @@ import dev.latvian.mods.klib.io.bytes.ByteInput;
 import dev.latvian.mods.klib.util.StringUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;

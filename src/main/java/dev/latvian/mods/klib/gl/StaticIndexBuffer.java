@@ -2,7 +2,7 @@ package dev.latvian.mods.klib.gl;
 
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 
@@ -13,7 +13,7 @@ record StaticIndexBuffer(GpuBuffer buffer, IndexType type, int vertices, int ind
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "StaticIndexBuffer[size=%,d bytes, vertices=%,d, indices=%,d, type=%s]".formatted(buffer.size(), vertices, indices, type.toString().toLowerCase(Locale.ROOT));
 	}
 }

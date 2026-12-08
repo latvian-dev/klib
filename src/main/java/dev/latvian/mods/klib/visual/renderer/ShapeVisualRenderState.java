@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.shape.Shape;
 import dev.latvian.mods.klib.visual.ShapeVisual;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ShapeVisualRenderState implements VisualRenderState {
 	public Vec3 position;

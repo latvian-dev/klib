@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.registry;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class RefOfKey<V> implements Ref<V> {
 	private final String key;

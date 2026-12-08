@@ -12,7 +12,7 @@ import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.EasingType;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -157,7 +157,7 @@ public record PositionedColor(float position, Color color, EasingType ease) impl
 	}
 
 	@Override
-	public int compareTo(@NotNull PositionedColor other) {
+	public int compareTo(@NonNull PositionedColor other) {
 		return Float.compare(position, other.position);
 	}
 

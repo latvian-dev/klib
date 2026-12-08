@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.io.checksum;
 
 import dev.latvian.mods.klib.io.bytes.ByteInput;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Path;

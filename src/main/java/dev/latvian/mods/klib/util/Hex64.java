@@ -7,7 +7,7 @@ import dev.latvian.mods.klib.data.DataType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record Hex64(long raw) {
 	public static final Hex64 NONE = new Hex64(0);
@@ -62,11 +62,11 @@ public record Hex64(long raw) {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "%016X".formatted(raw);
 	}
 
-	public @NotNull String toLenientString() {
+	public @NonNull String toLenientString() {
 		return raw == 0L ? "" : "%016X".formatted(raw);
 	}
 

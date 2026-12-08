@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.visual.LineVisual;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class LineVisualRenderState implements VisualRenderState {
 	public Vec3 startPos;

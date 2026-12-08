@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record VariableKNumber(String name) implements KNumber {
 	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
@@ -30,7 +30,7 @@ public record VariableKNumber(String name) implements KNumber {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "#" + name;
 	}

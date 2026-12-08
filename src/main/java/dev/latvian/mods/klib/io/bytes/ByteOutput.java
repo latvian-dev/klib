@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.io.bytes;
 
 import dev.latvian.mods.klib.io.ByteArrayDataOutputStream;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutput;

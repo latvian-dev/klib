@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Cast;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record IconRenderer<I extends Icon, S extends IconRenderState>(StateFactory<S> stateFactory, StateExtractor<I, S> stateExtractor, GuiExtractor<I> guiExtractor) {
 	@FunctionalInterface

@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record ScaledInterpolation(float scale) implements Interpolation {
 	public static final ScaledInterpolation LINEAR = new ScaledInterpolation(1F);
@@ -43,7 +43,7 @@ public record ScaledInterpolation(float scale) implements Interpolation {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "Scaled[" + scale + "]";
 	}
 }

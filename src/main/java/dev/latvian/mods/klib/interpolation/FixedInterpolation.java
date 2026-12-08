@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record FixedInterpolation(float value) implements Interpolation, PrefersDirectCodec {
 	public static final FixedInterpolation MIN = new FixedInterpolation(0F);
@@ -44,7 +44,7 @@ public record FixedInterpolation(float value) implements Interpolation, PrefersD
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return Float.toString(value);
 	}
 }

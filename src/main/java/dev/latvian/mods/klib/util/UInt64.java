@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.data.DataType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record UInt64(long raw) {
 	public static final UInt64 NONE = new UInt64(0L);
@@ -44,7 +44,7 @@ public record UInt64(long raw) {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return Long.toUnsignedString(raw);
 	}
 }

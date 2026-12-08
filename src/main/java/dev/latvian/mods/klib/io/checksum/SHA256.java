@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.io.bytes.ByteOutput;
 import dev.latvian.mods.klib.util.StringUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -42,7 +42,7 @@ public record SHA256(long a, long b, long c, long d) implements Checksum {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		if (isNil()) {
 			return "0000000000000000000000000000000000000000000000000000000000000000";

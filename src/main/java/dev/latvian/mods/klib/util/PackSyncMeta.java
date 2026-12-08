@@ -6,8 +6,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.platform.PlatformHelper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
 
@@ -100,7 +100,7 @@ public record PackSyncMeta(String id, String code, String version, String sessio
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return match();
 	}

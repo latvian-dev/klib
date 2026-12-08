@@ -8,7 +8,7 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Comparison;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 

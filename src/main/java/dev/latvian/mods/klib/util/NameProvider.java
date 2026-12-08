@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.util;
 
 import net.minecraft.util.StringRepresentable;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;

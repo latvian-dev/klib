@@ -15,8 +15,8 @@ import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.Utf8String;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -76,7 +76,7 @@ public final class ParsedEntitySelector implements Predicate<Entity> {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return input;
 	}

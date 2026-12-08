@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.color.PositionedColor;
 import dev.latvian.mods.klib.registry.DynamicType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.util.RandomSource;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -77,7 +77,7 @@ public record FlatColorGradient(Color color) implements Gradient {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return color.toString();
 	}
 }

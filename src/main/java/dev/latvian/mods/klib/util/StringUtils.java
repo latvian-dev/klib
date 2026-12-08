@@ -3,7 +3,7 @@ package dev.latvian.mods.klib.util;
 import dev.latvian.mods.klib.math.KMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;

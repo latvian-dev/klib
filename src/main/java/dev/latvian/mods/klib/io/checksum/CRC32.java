@@ -6,8 +6,8 @@ import dev.latvian.mods.klib.io.IOUtils;
 import dev.latvian.mods.klib.io.bytes.ByteOutput;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -66,7 +66,7 @@ public record CRC32(int a) implements Checksum {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		if (isNil()) {
 			return "00000000";

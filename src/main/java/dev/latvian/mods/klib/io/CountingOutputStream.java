@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.io;
 
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.io.OutputStream;
 
@@ -13,12 +13,12 @@ public class CountingOutputStream extends OutputStream {
 	}
 
 	@Override
-	public void write(byte @NotNull [] b) {
+	public void write(byte @NonNull [] b) {
 		count += b.length;
 	}
 
 	@Override
-	public void write(byte @NotNull [] b, int off, int len) {
+	public void write(byte @NonNull [] b, int off, int len) {
 		count += len;
 	}
 

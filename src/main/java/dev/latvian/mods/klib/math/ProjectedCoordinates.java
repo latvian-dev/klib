@@ -7,7 +7,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector2d;
@@ -16,6 +15,7 @@ import org.joml.Vector2f;
 import org.joml.Vector3d;
 import org.joml.Vector4d;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 public record ProjectedCoordinates(
 	Minecraft mc,

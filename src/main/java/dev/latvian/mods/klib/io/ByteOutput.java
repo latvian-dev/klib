@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.io;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;

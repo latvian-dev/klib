@@ -7,8 +7,8 @@ import dev.latvian.mods.klib.texture.SpriteRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public class TextureIconRenderState extends IconRenderState {
 	public static void draw(TextureIcon icon, IconGuiExtractContext ctx) {

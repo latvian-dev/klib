@@ -7,8 +7,8 @@ import dev.latvian.mods.klib.codec.JOMLStreamCodecs;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
 import io.netty.buffer.ByteBuf;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2fc;
+import org.jspecify.annotations.NonNull;
 
 public record BezierInterpolation(Vector2fc a, Vector2fc b) implements Interpolation {
 	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
@@ -35,7 +35,7 @@ public record BezierInterpolation(Vector2fc a, Vector2fc b) implements Interpola
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "Bezier[(%.03f, %.03f) & (%.03f, %.03f)]".formatted(a.x(), a.y(), b.x(), b.y());
 	}
 

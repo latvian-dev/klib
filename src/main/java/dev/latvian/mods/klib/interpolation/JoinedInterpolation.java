@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import io.netty.buffer.ByteBuf;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record JoinedInterpolation(Ref<Interpolation> left, Ref<Interpolation> right) implements Interpolation {
 	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
@@ -32,7 +32,7 @@ public record JoinedInterpolation(Ref<Interpolation> left, Ref<Interpolation> ri
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "Joined[" + left + " -> " + right + "]";
 	}
 }

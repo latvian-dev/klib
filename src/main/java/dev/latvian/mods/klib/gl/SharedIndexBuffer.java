@@ -3,8 +3,8 @@ package dev.latvian.mods.klib.gl;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class SharedIndexBuffer implements IndexBuffer {
 	private final RenderSystem.AutoStorageIndexBuffer sequentialBuffer;
@@ -49,7 +49,7 @@ public class SharedIndexBuffer implements IndexBuffer {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "SharedIndexBuffer[vertices=%,d, indices=%,d]".formatted(vertices, indices);
 	}
 }

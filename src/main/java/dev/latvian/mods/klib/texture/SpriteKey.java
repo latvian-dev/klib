@@ -20,8 +20,8 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -102,7 +102,7 @@ public final class SpriteKey {
 		return new SpriteKey(3, SPECIAL_ATLAS, sprite);
 	}
 
-	public static SpriteKey special(@Nullable ClientAsset.ResourceTexture asset) {
+	public static SpriteKey special(ClientAsset.@Nullable ResourceTexture asset) {
 		return asset == null ? EMPTY : special(asset.texturePath());
 	}
 
@@ -238,7 +238,7 @@ public final class SpriteKey {
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return atlas + ":" + sprite;
 	}

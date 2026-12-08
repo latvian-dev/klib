@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.texture.SpriteRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class AtlasSpriteIconRenderState extends IconRenderState {
 	public static void draw(AtlasSpriteIcon icon, IconGuiExtractContext ctx) {

@@ -8,8 +8,8 @@ import dev.latvian.mods.klib.io.IOUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -91,11 +91,11 @@ public record Hex32(int raw) {
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "%08X".formatted(raw);
 	}
 
-	public @NotNull String toLenientString() {
+	public @NonNull String toLenientString() {
 		return raw == 0L ? "" : "%08X".formatted(raw);
 	}
 

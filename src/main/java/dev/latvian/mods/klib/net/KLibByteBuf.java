@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.platform.PlatformType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface KLibByteBuf {
 	static RegistryFriendlyByteBuf create(ByteBuf source, RegistryAccess access, PlatformType platformType) {

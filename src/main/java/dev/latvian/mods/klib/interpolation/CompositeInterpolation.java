@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import io.netty.buffer.ByteBuf;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -67,7 +67,7 @@ public record CompositeInterpolation(Ref<Interpolation> in, Ref<Interpolation> o
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return "Composite[" + in + " -> " + out + "]";
 	}
 

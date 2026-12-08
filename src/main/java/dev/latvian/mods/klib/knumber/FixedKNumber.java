@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record FixedKNumber(Double number) implements KNumber, PrefersDirectCodec {
 	public static final FixedKNumber ZERO = new FixedKNumber(0D);
@@ -51,7 +51,7 @@ public record FixedKNumber(Double number) implements KNumber, PrefersDirectCodec
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return number.toString();
 	}
 }

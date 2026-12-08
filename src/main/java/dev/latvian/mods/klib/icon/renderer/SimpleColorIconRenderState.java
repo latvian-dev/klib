@@ -6,8 +6,8 @@ import dev.latvian.mods.klib.render.KLibRenderTypes;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.util.client.EntityRenderTypes;
 import net.minecraft.util.ARGB;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public class SimpleColorIconRenderState extends IconRenderState {
 	public static void draw(SimpleColorIcon icon, IconGuiExtractContext ctx) {

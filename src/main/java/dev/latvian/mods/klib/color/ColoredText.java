@@ -1,6 +1,6 @@
 package dev.latvian.mods.klib.color;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record ColoredText(String text, @Nullable Color color) {
 	public static final ColoredText EMPTY = new ColoredText("", null);

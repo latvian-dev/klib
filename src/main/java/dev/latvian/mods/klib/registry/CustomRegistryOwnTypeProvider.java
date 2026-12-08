@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.registry;
 
 import io.netty.buffer.ByteBuf;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface CustomRegistryOwnTypeProvider<B extends ByteBuf, T> extends DynamicTypePropertyProvider {
 	@Nullable

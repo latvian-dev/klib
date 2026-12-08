@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib.registry;
 
 import io.netty.buffer.ByteBuf;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 

@@ -4,7 +4,7 @@ import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.vertex.VertexCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ARGB;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 

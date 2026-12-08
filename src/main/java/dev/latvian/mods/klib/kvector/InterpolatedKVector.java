@@ -11,7 +11,7 @@ import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record InterpolatedKVector(Ref<KNumber> progress, EasingType ease, Ref<KVector> from, Ref<KVector> to) implements KVector {
 	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
