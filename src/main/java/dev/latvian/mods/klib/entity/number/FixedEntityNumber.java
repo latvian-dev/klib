@@ -3,12 +3,11 @@ package dev.latvian.mods.klib.entity.number;
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.Entity;
 
 public record FixedEntityNumber(double number) implements EntityNumber, PrefersDirectCodec {
-	public static final DynamicType<RegistryFriendlyByteBuf, EntityNumber> TYPE = DynamicType.create(
+	public static final DynamicType<EntityNumber> TYPE = DynamicType.create(
 		"fixed",
 		"number",
 		Codec.DOUBLE,
@@ -18,7 +17,7 @@ public record FixedEntityNumber(double number) implements EntityNumber, PrefersD
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityNumber> type() {
+	public DynamicType<EntityNumber> type() {
 		return TYPE;
 	}
 

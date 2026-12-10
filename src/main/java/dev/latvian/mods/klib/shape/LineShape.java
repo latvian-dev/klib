@@ -9,18 +9,17 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import org.joml.Vector3fc;
 
 public record LineShape(Vector3fc vector, AAFBB box) implements Shape {
-	public static final UnitType<ByteBuf, Shape> UNIT_DOWN_LINE = UnitType.create("unit_down_line", new LineShape(Vec3f.DOWN));
-	public static final UnitType<ByteBuf, Shape> UNIT_UP_LINE = UnitType.create("unit_up_line", new LineShape(Vec3f.UP));
-	public static final UnitType<ByteBuf, Shape> UNIT_NORTH_LINE = UnitType.create("unit_north_line", new LineShape(Vec3f.NORTH));
-	public static final UnitType<ByteBuf, Shape> UNIT_SOUTH_LINE = UnitType.create("unit_south_line", new LineShape(Vec3f.SOUTH));
-	public static final UnitType<ByteBuf, Shape> UNIT_WEST_LINE = UnitType.create("unit_west_line", new LineShape(Vec3f.WEST));
-	public static final UnitType<ByteBuf, Shape> UNIT_EAST_LINE = UnitType.create("unit_east_line", new LineShape(Vec3f.EAST));
+	public static final UnitType<Shape> UNIT_DOWN_LINE = UnitType.create("unit_down_line", new LineShape(Vec3f.DOWN));
+	public static final UnitType<Shape> UNIT_UP_LINE = UnitType.create("unit_up_line", new LineShape(Vec3f.UP));
+	public static final UnitType<Shape> UNIT_NORTH_LINE = UnitType.create("unit_north_line", new LineShape(Vec3f.NORTH));
+	public static final UnitType<Shape> UNIT_SOUTH_LINE = UnitType.create("unit_south_line", new LineShape(Vec3f.SOUTH));
+	public static final UnitType<Shape> UNIT_WEST_LINE = UnitType.create("unit_west_line", new LineShape(Vec3f.WEST));
+	public static final UnitType<Shape> UNIT_EAST_LINE = UnitType.create("unit_east_line", new LineShape(Vec3f.EAST));
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"line",
 		"vector",
 		JOMLCodecs.VEC3C,
@@ -34,7 +33,7 @@ public record LineShape(Vector3fc vector, AAFBB box) implements Shape {
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

@@ -6,12 +6,11 @@ import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.color.PositionedColor;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 
 import java.util.List;
 
 public record LinearGradient(Color start, Color end) implements Gradient {
-	public static final DynamicType<ByteBuf, Gradient> TYPE = DynamicType.create(
+	public static final DynamicType<Gradient> TYPE = DynamicType.create(
 		"linear",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Color.CODEC.fieldOf("start").forGetter(LinearGradient::start),
@@ -25,7 +24,7 @@ public record LinearGradient(Color start, Color end) implements Gradient {
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Gradient> type() {
+	public DynamicType<Gradient> type() {
 		return TYPE;
 	}
 

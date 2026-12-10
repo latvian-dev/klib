@@ -4,7 +4,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.math.AAIBB;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +25,7 @@ public record BlockVolume(BlockPos start, BlockPos end, AABB box, AAIBB intBox) 
 		return new BlockVolume(intBox.min(), intBox.max(), intBox.aabb(), intBox);
 	}
 
-	public static final DynamicType<ByteBuf, Volume> TYPE = DynamicType.create(
+	public static final DynamicType<Volume> TYPE = DynamicType.create(
 		"block",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			BlockPos.CODEC.fieldOf("start").forGetter(BlockVolume::start),
@@ -40,7 +39,7 @@ public record BlockVolume(BlockPos start, BlockPos end, AABB box, AAIBB intBox) 
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Volume> type() {
+	public DynamicType<Volume> type() {
 		return TYPE;
 	}
 

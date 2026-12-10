@@ -9,12 +9,11 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public record SingleBlockLevelModification(BlockPos pos, BlockState state) implements BulkLevelModification {
-	public static final DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> TYPE = DynamicType.create(
+	public static final DynamicType<BulkLevelModification> TYPE = DynamicType.create(
 		"block",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			BlockPos.CODEC.fieldOf("pos").forGetter(SingleBlockLevelModification::pos),
@@ -28,7 +27,7 @@ public record SingleBlockLevelModification(BlockPos pos, BlockState state) imple
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> type() {
+	public DynamicType<BulkLevelModification> type() {
 		return TYPE;
 	}
 

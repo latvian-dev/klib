@@ -53,7 +53,7 @@ public record Timestamp(long utc, long tick) {
 		(utc, tick) -> of(inflateUTC(utc), tick)
 	);
 
-	public static final DataType<Timestamp> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<Timestamp> DATA_TYPE = DataType.of("timestamp", CODEC, STREAM_CODEC);
 
 	public void write(ByteOutput out) throws IOException {
 		out.writeVarLong(deflateUTC(utc));

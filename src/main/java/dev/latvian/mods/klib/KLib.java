@@ -30,13 +30,13 @@ public class KLib {
 
 	public static void setup() {
 		var platform = PlatformHelper.INSTANCE;
+		DataType.registerAll(platform::collectDataTypes);
 		CustomRegistry.registerAll(platform::collectCustomRegistries);
 		DataTypeCommandInfoRegistry.registerAll(platform::collectDataTypeCommandInfos);
 	}
 
 	public static void builtInRegistries(CustomRegistryCollector registry) {
 		var platform = PlatformHelper.INSTANCE;
-		registry.register(DataType.REGISTRY, platform::collectDataTypes);
 		registry.register(Interpolation.REGISTRY, platform::collectInterpolationTypes);
 		registry.register(Shape.REGISTRY, platform::collectShapeTypes);
 		registry.register(Gradient.REGISTRY, platform::collectGradientTypes);

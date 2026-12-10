@@ -19,8 +19,8 @@ import org.joml.Vector3fc;
 
 import java.util.List;
 
-public interface Interpolation extends CustomRegistryValue<ByteBuf, Interpolation> {
-	CustomRegistry<ByteBuf, Interpolation> REGISTRY = CustomRegistry.<ByteBuf, Interpolation>builder("interpolation")
+public interface Interpolation extends CustomRegistryValue<Interpolation> {
+	CustomRegistry<Interpolation> REGISTRY = CustomRegistry.<Interpolation>builder("interpolation")
 		.defaultType(LinearInterpolation.TYPE)
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			Codec.FLOAT.<Interpolation>flatComapMap(FixedInterpolation::of, val -> {
@@ -42,7 +42,7 @@ public interface Interpolation extends CustomRegistryValue<ByteBuf, Interpolatio
 		return LinearInterpolation.TYPE.unit();
 	}
 
-	static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, Interpolation> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<Interpolation> registry) {
 		registry.register(FixedInterpolation.TYPE);
 		registry.register(ScaledInterpolation.TYPE);
 		registry.register(CompositeInterpolation.TYPE);
@@ -70,7 +70,7 @@ public interface Interpolation extends CustomRegistryValue<ByteBuf, Interpolatio
 	}
 
 	@Override
-	default CustomRegistry<ByteBuf, Interpolation> getRegistry() {
+	default CustomRegistry<Interpolation> getRegistry() {
 		return REGISTRY;
 	}
 

@@ -35,17 +35,17 @@ public record PositionedBlock(BlockPos pos, BlockState state) implements BlockCo
 
 	public static final StreamCodec<ByteBuf, List<PositionedBlock>> LIST_STREAM_CODEC = KLibStreamCodecs.listOf(STREAM_CODEC);
 
-	public static final DataType<PositionedBlock> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
-	public static final DataType<List<PositionedBlock>> LIST_DATA_TYPE = DATA_TYPE.listOf();
+	public static final DataType<PositionedBlock> DATA_TYPE = DataType.of("positioned_block", CODEC, STREAM_CODEC);
+	public static final DataType<List<PositionedBlock>> LIST_DATA_TYPE = DATA_TYPE.listOf("positioned_block_list");
 
-	public static final DynamicType<ByteBuf, BlockCollection> TYPE = DynamicType.create(
+	public static final DynamicType<BlockCollection> TYPE = DynamicType.create(
 		"block",
 		MAP_CODEC,
 		STREAM_CODEC
 	);
 
 	@Override
-	public DynamicType<ByteBuf, BlockCollection> type() {
+	public DynamicType<BlockCollection> type() {
 		return TYPE;
 	}
 

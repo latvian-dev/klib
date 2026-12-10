@@ -212,7 +212,7 @@ public final class SpriteKey {
 		}
 	};
 
-	public static final DataType<SpriteKey> DATA_TYPE = DataType.of(PREFER_SPECIAL_CODEC, STREAM_CODEC);
+	public static final DataType<SpriteKey> DATA_TYPE = DataType.of("sprite_key", PREFER_SPECIAL_CODEC, STREAM_CODEC);
 
 	private final int atlasType;
 	private final Identifier atlas;

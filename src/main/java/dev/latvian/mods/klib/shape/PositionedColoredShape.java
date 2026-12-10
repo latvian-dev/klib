@@ -9,7 +9,7 @@ import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.kvector.KVector;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.visual.ShapeVisual;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 public record PositionedColoredShape(Ref<KVector> position, ColoredShape shape) {
@@ -20,7 +20,7 @@ public record PositionedColoredShape(Ref<KVector> position, ColoredShape shape) 
 
 	public static final Codec<PositionedColoredShape> CODEC = MAP_CODEC.codec();
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, PositionedColoredShape> STREAM_CODEC = CompositeStreamCodec.of(
+	public static final StreamCodec<ByteBuf, PositionedColoredShape> STREAM_CODEC = CompositeStreamCodec.of(
 		KVector.STREAM_CODEC, PositionedColoredShape::position,
 		ColoredShape.STREAM_CODEC, PositionedColoredShape::shape,
 		PositionedColoredShape::new

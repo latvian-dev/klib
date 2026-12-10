@@ -3,19 +3,16 @@ package dev.latvian.mods.klib.data;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import dev.latvian.mods.klib.codec.KLibCodecs;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.command.EnumDataTypeArgument;
 import dev.latvian.mods.klib.command.ParsedDataTypeArgument;
-import dev.latvian.mods.klib.registry.CustomRegistry;
-import dev.latvian.mods.klib.registry.CustomRegistryValue;
-import dev.latvian.mods.klib.registry.Ref;
+import dev.latvian.mods.klib.registry.WithKey;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.NameProvider;
 import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Position;
@@ -25,72 +22,72 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.function.Consumer;
 
 public record DataType<T>(
+	String key,
 	Codec<T> codec,
 	StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec,
 	List<Map.Entry<String, T>> enumValues,
 	@Nullable DataType<?> componentType
-) implements CustomRegistryValue<ByteBuf, DataType<?>>, ArgumentGetter<T> {
-	public static final CustomRegistry<ByteBuf, DataType<?>> REGISTRY = CustomRegistry.create("data_type");
+) implements WithKey, ArgumentGetter<T> {
+	private static final Map<String, DataType<?>> MAP = new Reference2ObjectOpenHashMap<>();
+	private static final Collection<DataType<?>> MAP_VALUES = Collections.unmodifiableCollection(MAP.values());
+	public static final Codec<DataType<?>> CODEC = KLibCodecs.map(MAP, KLibCodecs.INTERN_PATH, DataType::key);
+	public static final StreamCodec<ByteBuf, DataType<?>> STREAM_CODEC = KLibStreamCodecs.map(MAP, KLibStreamCodecs.INTERN_STRING, DataType::key);
 
-	public static final Codec<Ref<DataType<?>>> CODEC = REGISTRY.codec();
-	public static final StreamCodec<ByteBuf, Ref<DataType<?>>> STREAM_CODEC = REGISTRY.streamCodec();
-	public static final DataType<Ref<DataType<?>>> DATA_TYPE = REGISTRY.dataType();
-
-	public static <T> DataType<T> of(Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues) {
-		return new DataType<>(codec, streamCodec, enumValues, null);
+	@ApiStatus.Internal
+	public static void registerAll(Consumer<DataTypeRegistry> consumer) {
+		consumer.accept(dataType -> MAP.put(dataType.key(), dataType));
 	}
 
-	public static <T> DataType<T> of(Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
-		return of(codec, streamCodec, List.of());
+	@Nullable
+	public static DataType<?> get(String key) {
+		return MAP.get(key.intern());
 	}
 
-	public static <E> DataType<E> of(E[] values, @Nullable NameProvider<E> nameProvider) {
-		return of(KLibCodecs.anyEnum(values, nameProvider), KLibStreamCodecs.anyEnum(values), NameProvider.resolve(nameProvider).toEntryList(values));
+	public static Collection<DataType<?>> getAll() {
+		return MAP_VALUES;
 	}
 
-	public static <E> DataType<E> of(E[] values) {
-		return of(values, null);
+	public static <T> DataType<T> of(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues) {
+		return new DataType<>(key, codec, streamCodec, enumValues, null);
 	}
 
-	public static <T> DataType<ResourceKey<T>> of(ResourceKey<? extends Registry<T>> registry) {
-		return of(ResourceKey.codec(registry), KLibStreamCodecs.resourceKey(registry));
+	public static <T> DataType<T> of(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+		return of(key, codec, streamCodec, List.of());
 	}
 
-	public static <C, T extends C> DataType<C> unit(T value) {
-		return of(MapCodec.unitCodec(value), StreamCodec.unit(value), List.of(Map.entry("default", value)));
+	public static <E> DataType<E> of(String key, E[] values, @Nullable NameProvider<E> nameProvider) {
+		return of(key, KLibCodecs.anyEnum(values, nameProvider), KLibStreamCodecs.anyEnum(values), NameProvider.resolve(nameProvider).toEntryList(values));
 	}
 
-	public static <L, R> DataType<Either<L, R>> either(DataType<L> left, DataType<R> right) {
-		return of(
-			Codec.either(left.codec(), right.codec()),
-			ByteBufCodecs.either(left.streamCodec(), right.streamCodec())
-		);
+	public static <E> DataType<E> of(String key, E[] values) {
+		return of(key, values, null);
 	}
 
-	public static <T, L, R> DataType<T> either(DataType<L> left, DataType<R> right, Function<L, T> leftTo, Function<R, T> rightTo, Function<T, Either<L, R>> from) {
-		Function<Either<L, R>, T> to = e -> e.map(leftTo, rightTo);
-
-		return of(
-			Codec.either(left.codec(), right.codec()).xmap(to, from),
-			ByteBufCodecs.either(left.streamCodec(), right.streamCodec()).map(to, from)
-		);
+	public static <T> DataType<ResourceKey<T>> of(String key, ResourceKey<? extends Registry<T>> registry) {
+		return of(key, ResourceKey.codec(registry), KLibStreamCodecs.resourceKey(registry));
 	}
 
-	public DataType(Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues, @Nullable DataType<?> componentType) {
+	public DataType(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues, @Nullable DataType<?> componentType) {
+		if (!Identifier.isValidPath(key)) {
+			throw new IllegalArgumentException("Invalid DataType key '" + key + "', must only contain valid path characters");
+		}
+
+		this.key = key.intern();
 		this.codec = codec;
 		this.streamCodec = streamCodec;
 		this.enumValues = List.copyOf(enumValues);
@@ -98,8 +95,8 @@ public record DataType<T>(
 	}
 
 	@Override
-	public CustomRegistry<ByteBuf, DataType<?>> getRegistry() {
-		return REGISTRY;
+	public String optionalKey() {
+		return key;
 	}
 
 	@Override
@@ -118,12 +115,12 @@ public record DataType<T>(
 		return key.isEmpty() ? ("Unregistered DataType " + codec) : key;
 	}
 
-	public DataType<List<T>> listOf() {
-		return new DataType<>(codec.listOf(), KLibStreamCodecs.listOf(streamCodec), List.of(), this);
+	public DataType<List<T>> listOf(String key) {
+		return new DataType<>(key, codec.listOf(), KLibStreamCodecs.listOf(streamCodec), List.of(), this);
 	}
 
-	public DataType<Set<T>> setOf() {
-		return new DataType<>(KLibCodecs.setOf(codec), KLibStreamCodecs.setOf(streamCodec), List.of(), this);
+	public DataType<Set<T>> setOf(String key) {
+		return new DataType<>(key, KLibCodecs.setOf(codec), KLibStreamCodecs.setOf(streamCodec), List.of(), this);
 	}
 
 	public ArgumentType<?> argument(CommandBuildContext ctx) {
@@ -135,10 +132,10 @@ public record DataType<T>(
 
 		if (!enumValues.isEmpty()) {
 			//noinspection rawtypes,unchecked
-			return new EnumDataTypeArgument(ref());
+			return new EnumDataTypeArgument(this);
 		} else {
 			var ops = ctx.createSerializationContext(NbtOps.INSTANCE);
-			return new ParsedDataTypeArgument<>(ops, TagParser.create(ops), ref());
+			return new ParsedDataTypeArgument<>(ops, TagParser.create(ops), this);
 		}
 	}
 

@@ -10,7 +10,6 @@ import dev.latvian.mods.klib.math.HitBuilder;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.math.Rotation;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -53,7 +52,7 @@ public record RotatedBoxVolume(Vec3 pos, Vector3fc size, Rotation rotation, Matr
 		return new RotatedBoxVolume(pos, size, rotation, matrix, imatrix, box, List.of(new AABB(-hsx, -hsy, -hsz, hsx, hsy, hsz)));
 	}
 
-	public static final DynamicType<ByteBuf, Volume> TYPE = DynamicType.create(
+	public static final DynamicType<Volume> TYPE = DynamicType.create(
 		"rotated_box",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			MCCodecs.VEC3.fieldOf("pos").forGetter(RotatedBoxVolume::pos),
@@ -69,7 +68,7 @@ public record RotatedBoxVolume(Vec3 pos, Vector3fc size, Rotation rotation, Matr
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Volume> type() {
+	public DynamicType<Volume> type() {
 		return TYPE;
 	}
 

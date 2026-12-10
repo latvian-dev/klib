@@ -8,13 +8,12 @@ import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public record InterpolatedKVector(Ref<KNumber> progress, EasingType ease, Ref<KVector> from, Ref<KVector> to) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"interpolated",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("progress", KNumber.PROGRESS).forGetter(InterpolatedKVector::progress),
@@ -32,7 +31,7 @@ public record InterpolatedKVector(Ref<KNumber> progress, EasingType ease, Ref<KV
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

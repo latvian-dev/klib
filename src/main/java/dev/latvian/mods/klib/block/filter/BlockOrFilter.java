@@ -4,7 +4,6 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -13,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record BlockOrFilter(List<Ref<BlockFilter>> filters) implements BlockFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, BlockFilter> TYPE = DynamicType.create(
+	public static DynamicType<BlockFilter> TYPE = DynamicType.create(
 		"or",
 		"filters",
 		BlockFilter.CODEC.listOf(),
@@ -23,7 +22,7 @@ public record BlockOrFilter(List<Ref<BlockFilter>> filters) implements BlockFilt
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BlockFilter> type() {
+	public DynamicType<BlockFilter> type() {
 		return TYPE;
 	}
 

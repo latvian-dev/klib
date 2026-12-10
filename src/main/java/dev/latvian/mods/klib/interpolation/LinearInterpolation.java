@@ -1,15 +1,14 @@
 package dev.latvian.mods.klib.interpolation;
 
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 
 public enum LinearInterpolation implements Interpolation {
 	INSTANCE;
 
-	public static final UnitType<ByteBuf, Interpolation> TYPE = UnitType.create("linear", INSTANCE);
+	public static final UnitType<Interpolation> TYPE = UnitType.create("linear", INSTANCE);
 
 	@Override
-	public UnitType<ByteBuf, Interpolation> type() {
+	public UnitType<Interpolation> type() {
 		return TYPE;
 	}
 

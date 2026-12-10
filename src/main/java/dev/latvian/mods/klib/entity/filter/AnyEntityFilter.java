@@ -1,14 +1,13 @@
 package dev.latvian.mods.klib.entity.filter;
 
 import dev.latvian.mods.klib.registry.UnitType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 
 public enum AnyEntityFilter implements EntityFilter {
 	INSTANCE;
 
 	@Override
-	public UnitType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public UnitType<EntityFilter> type() {
 		return EntityFilter.ANY;
 	}
 

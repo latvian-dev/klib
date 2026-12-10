@@ -43,7 +43,7 @@ public record CubeTextureMap(
 		CubeTextureMap::new
 	);
 
-	public static final DataType<CubeTextureMap> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<CubeTextureMap> DATA_TYPE = DataType.of("cube_texture_map", CODEC, STREAM_CODEC);
 
 	public CubeTextureMap(FaceTexture all) {
 		this(all, all, all, all, all, all);

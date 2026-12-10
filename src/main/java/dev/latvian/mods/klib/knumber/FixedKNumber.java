@@ -3,7 +3,6 @@ package dev.latvian.mods.klib.knumber;
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.jspecify.annotations.NonNull;
 
@@ -13,7 +12,7 @@ public record FixedKNumber(Double number) implements KNumber, PrefersDirectCodec
 	public static final FixedKNumber HALF = new FixedKNumber(0.5);
 	public static final FixedKNumber TWO = new FixedKNumber(2D);
 
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"fixed",
 		"number",
 		Codec.DOUBLE,
@@ -23,7 +22,7 @@ public record FixedKNumber(Double number) implements KNumber, PrefersDirectCodec
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

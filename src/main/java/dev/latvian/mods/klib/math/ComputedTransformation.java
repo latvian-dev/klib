@@ -27,7 +27,7 @@ public record ComputedTransformation(
 	public static final ComputedTransformation IDENTITY = new ComputedTransformation(Transformation.IDENTITY, true);
 	public static final Codec<ComputedTransformation> CODEC = Transformation.EXTENDED_CODEC.xmap(ComputedTransformation::of, ComputedTransformation::transformation);
 	public static final StreamCodec<ByteBuf, ComputedTransformation> STREAM_CODEC = MCStreamCodecs.TRANSFORMATION.map(ComputedTransformation::of, ComputedTransformation::transformation);
-	public static final DataType<ComputedTransformation> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<ComputedTransformation> DATA_TYPE = DataType.of("computed_transformation", CODEC, STREAM_CODEC);
 
 	public static ComputedTransformation of(Transformation transformation) {
 		return transformation.equals(Transformation.IDENTITY) ? IDENTITY : new ComputedTransformation(transformation, false);

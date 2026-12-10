@@ -35,7 +35,7 @@ public record FaceTexture(SpriteKey sprite, boolean cull, Color tint, float uvSc
 
 	public static final StreamCodec<ByteBuf, Optional<FaceTexture>> OPTIONAL_STREAM_CODEC = ByteBufCodecs.optional(STREAM_CODEC);
 
-	public static final DataType<FaceTexture> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<FaceTexture> DATA_TYPE = DataType.of("face_texture", CODEC, STREAM_CODEC);
 
 	public FaceTexture(SpriteKey sprite, boolean cull) {
 		this(sprite, cull, Color.WHITE, 1F, 0D);

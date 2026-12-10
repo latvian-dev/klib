@@ -9,11 +9,10 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.texture.CubeTextureMap;
 import dev.latvian.mods.klib.texture.LightUV;
 import dev.latvian.mods.klib.texture.OverlayUV;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.AABB;
 
 public record TexturedCubeVisual(Ref<KVector> position, Ref<KVector> size, CubeTextureMap textures, LightUV light, OverlayUV overlay) implements Visual {
-	public static final DynamicType<RegistryFriendlyByteBuf, Visual> TYPE = DynamicType.create(
+	public static final DynamicType<Visual> TYPE = DynamicType.create(
 		"textured_cube",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			KVector.CODEC.fieldOf("position").forGetter(TexturedCubeVisual::position),
@@ -47,7 +46,7 @@ public record TexturedCubeVisual(Ref<KVector> position, Ref<KVector> size, CubeT
 	}
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Visual> type() {
+	public DynamicType<Visual> type() {
 		return TYPE;
 	}
 }

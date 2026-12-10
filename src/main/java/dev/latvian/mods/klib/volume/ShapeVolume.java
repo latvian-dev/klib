@@ -12,13 +12,12 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.shape.Shape;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public record ShapeVolume(Vec3 pos, Ref<Shape> shape, AABB box) implements Volume {
-	public static final DynamicType<ByteBuf, Volume> TYPE = DynamicType.create(
+	public static final DynamicType<Volume> TYPE = DynamicType.create(
 		"shape",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			MCCodecs.VEC3.fieldOf("pos").forGetter(ShapeVolume::pos),
@@ -36,7 +35,7 @@ public record ShapeVolume(Vec3 pos, Ref<Shape> shape, AABB box) implements Volum
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Volume> type() {
+	public DynamicType<Volume> type() {
 		return TYPE;
 	}
 

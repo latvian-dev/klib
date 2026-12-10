@@ -5,12 +5,11 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
 import org.jspecify.annotations.Nullable;
 
 public record FadeInKNumber(Ref<KNumber> progress, Ref<KNumber> at, EasingType ease) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"fade_in",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("progress", KNumber.PROGRESS).forGetter(FadeInKNumber::progress),
@@ -26,7 +25,7 @@ public record FadeInKNumber(Ref<KNumber> progress, Ref<KNumber> at, EasingType e
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

@@ -18,7 +18,7 @@ public enum GeometryRenderLayer implements StringRepresentable {
 	public static final GeometryRenderLayer[] ALL = values();
 	public static final Codec<GeometryRenderLayer> CODEC = KLibCodecs.anyEnum(ALL);
 	public static final StreamCodec<ByteBuf, GeometryRenderLayer> STREAM_CODEC = KLibStreamCodecs.anyEnum(ALL);
-	public static final DataType<GeometryRenderLayer> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<GeometryRenderLayer> DATA_TYPE = DataType.of("geometry_render_layer", CODEC, STREAM_CODEC);
 
 	private final String name;
 

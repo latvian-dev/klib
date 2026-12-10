@@ -5,13 +5,12 @@ import dev.latvian.mods.klib.color.PositionedColor;
 import dev.latvian.mods.klib.interpolation.Interpolation;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public record FlippedGradient(Ref<Gradient> gradient) implements Gradient {
-	public static final DynamicType<ByteBuf, Gradient> TYPE = DynamicType.create(
+	public static final DynamicType<Gradient> TYPE = DynamicType.create(
 		"flipped",
 		"gradient",
 		Gradient.CODEC,
@@ -21,7 +20,7 @@ public record FlippedGradient(Ref<Gradient> gradient) implements Gradient {
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Gradient> type() {
+	public DynamicType<Gradient> type() {
 		return TYPE;
 	}
 

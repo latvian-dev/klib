@@ -4,14 +4,13 @@ import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public record VariableKVector(String name) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"variable",
 		"name",
 		Codec.STRING,
@@ -21,7 +20,7 @@ public record VariableKVector(String name) implements KVector {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

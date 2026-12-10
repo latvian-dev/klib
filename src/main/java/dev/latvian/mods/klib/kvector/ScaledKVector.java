@@ -5,12 +5,11 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public record ScaledKVector(Ref<KVector> a, Ref<KVector> b) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"scaled",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KVector.CODEC.fieldOf("a").forGetter(ScaledKVector::a),
@@ -24,7 +23,7 @@ public record ScaledKVector(Ref<KVector> a, Ref<KVector> b) implements KVector {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

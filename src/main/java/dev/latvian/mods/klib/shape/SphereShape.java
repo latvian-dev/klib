@@ -8,16 +8,15 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Intersectiond;
 import org.joml.Vector3fc;
 
 public record SphereShape(float size, float radius, AAFBB box) implements Shape {
-	public static final UnitType<ByteBuf, Shape> UNIT_SPHERE = UnitType.create("unit_sphere", new SphereShape(1F));
+	public static final UnitType<Shape> UNIT_SPHERE = UnitType.create("unit_sphere", new SphereShape(1F));
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"sphere",
 		"size",
 		Codec.FLOAT,
@@ -31,7 +30,7 @@ public record SphereShape(float size, float radius, AAFBB box) implements Shape 
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

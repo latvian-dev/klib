@@ -6,10 +6,9 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record LineVisual(VisualVertex start, VisualVertex end, Ref<KNumber> progress) implements Visual {
-	public static final DynamicType<RegistryFriendlyByteBuf, Visual> TYPE = DynamicType.create(
+	public static final DynamicType<Visual> TYPE = DynamicType.create(
 		"line",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			VisualVertex.CODEC.fieldOf("start").forGetter(LineVisual::start),
@@ -25,7 +24,7 @@ public record LineVisual(VisualVertex start, VisualVertex end, Ref<KNumber> prog
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Visual> type() {
+	public DynamicType<Visual> type() {
 		return TYPE;
 	}
 }

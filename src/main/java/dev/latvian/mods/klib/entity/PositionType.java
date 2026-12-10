@@ -19,7 +19,7 @@ public enum PositionType implements StringRepresentable {
 	;
 
 	public static final PositionType[] VALUES = values();
-	public static final DataType<PositionType> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<PositionType> DATA_TYPE = DataType.of("position_type", VALUES);
 	public static final Codec<PositionType> CODEC = DATA_TYPE.codec();
 	public static final StreamCodec<ByteBuf, PositionType> STREAM_CODEC = KLibStreamCodecs.toBasic(DATA_TYPE.streamCodec());
 

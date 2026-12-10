@@ -8,7 +8,6 @@ import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +22,7 @@ public record PivotingKVector(
 	Ref<KNumber> addedAngle,
 	Ref<KNumber> height
 ) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"pivoting",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("progress", KNumber.PROGRESS).forGetter(PivotingKVector::progress),
@@ -47,7 +46,7 @@ public record PivotingKVector(
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

@@ -8,7 +8,6 @@ import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.texture.UV;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 
 public record TextureIcon(
@@ -17,7 +16,7 @@ public record TextureIcon(
 	boolean translucent,
 	Color color
 ) implements ColorIcon {
-	public static final DynamicType<RegistryFriendlyByteBuf, Icon> TYPE = DynamicType.create(
+	public static final DynamicType<Icon> TYPE = DynamicType.create(
 		"texture",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			ClientAsset.ResourceTexture.DEFAULT_FIELD_CODEC.forGetter(TextureIcon::texture),
@@ -39,7 +38,7 @@ public record TextureIcon(
 	}
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Icon> type() {
+	public DynamicType<Icon> type() {
 		return TYPE;
 	}
 }

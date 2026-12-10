@@ -5,7 +5,6 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCCodecs;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -13,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.stream.Stream;
 
 public record BoxVolume(AABB box) implements Volume {
-	public static final DynamicType<ByteBuf, Volume> TYPE = DynamicType.create(
+	public static final DynamicType<Volume> TYPE = DynamicType.create(
 		"box",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			MCCodecs.VEC3.fieldOf("start").forGetter(z -> z.box.getMinPosition()),
@@ -30,7 +29,7 @@ public record BoxVolume(AABB box) implements Volume {
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Volume> type() {
+	public DynamicType<Volume> type() {
 		return TYPE;
 	}
 

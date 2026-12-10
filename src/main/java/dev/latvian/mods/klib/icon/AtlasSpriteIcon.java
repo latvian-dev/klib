@@ -7,11 +7,10 @@ import dev.latvian.mods.klib.codec.MCCodecs;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.registry.DynamicType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 
 public record AtlasSpriteIcon(AtlasSprite sprite, Color tint) implements Icon {
-	public static final DynamicType<RegistryFriendlyByteBuf, Icon> TYPE = DynamicType.create(
+	public static final DynamicType<Icon> TYPE = DynamicType.create(
 		"atlas_sprite",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			MCCodecs.ATLAS_SPRITE.fieldOf("sprite").forGetter(AtlasSpriteIcon::sprite),
@@ -25,7 +24,7 @@ public record AtlasSpriteIcon(AtlasSprite sprite, Color tint) implements Icon {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Icon> type() {
+	public DynamicType<Icon> type() {
 		return TYPE;
 	}
 }

@@ -14,9 +14,9 @@ import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
 import dev.latvian.mods.klib.util.IntOrUUID;
 import dev.latvian.mods.klib.util.ParsedEntitySelector;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -33,47 +33,47 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<RegistryFriendlyByteBuf, EntityFilter>, CommandEvaluable {
+public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<EntityFilter>, CommandEvaluable {
 	StringPrefixList<EntityFilter> PREFIX_LIST = new StringPrefixList<>(EntityFilter::isStringLiteral);
 
-	static UnitType<RegistryFriendlyByteBuf, EntityFilter> simple(String name, Predicate<Entity> predicate) {
+	static UnitType<EntityFilter> simple(String name, Predicate<Entity> predicate) {
 		return UnitType.create(name, type -> new SimpleEntityFilter(type, predicate));
 	}
 
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> NONE = UnitType.create("none", NoneEntityFilter.INSTANCE);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ANY = UnitType.create("any", AnyEntityFilter.INSTANCE);
+	UnitType<EntityFilter> NONE = UnitType.create("none", NoneEntityFilter.INSTANCE);
+	UnitType<EntityFilter> ANY = UnitType.create("any", AnyEntityFilter.INSTANCE);
 
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ALIVE = simple("alive", Entity::isAlive);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> DEAD = simple("dead", entity -> !entity.isAlive());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> DEAD_OR_DYING = simple("dead_or_dying", EntityUtils::isDeadOrDying);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> DAMAGEABLE = simple("damageable", EntityUtils::isDamageable);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> LIVING = simple("living", entity -> entity instanceof LivingEntity);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> MOB = simple("mob", entity -> entity instanceof Mob);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ENEMY = simple("enemy", entity -> entity instanceof Enemy);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> PLAYER = simple("player", entity -> entity instanceof Player);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> SURVIVAL_MODE = simple("survival_mode", EntityUtils::isSurvival);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ADVENTURE_MODE = simple("adventure_mode", EntityUtils::isAdventure);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> SURVIVAL_LIKE_MODE = simple("survival_like_mode", EntityUtils::isSurvivalLike);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> CREATIVE_MODE = simple("creative_mode", EntityUtils::isCreative);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> SPECTATOR_MODE = simple("spectator_mode", Entity::isSpectator);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> SPECTATOR_OR_CREATIVE_MODE = simple("spectator_or_creative_mode", EntityUtils::isSpectatorOrCreative);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ITEM = simple("item", entity -> entity instanceof ItemEntity);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> PROJECTILE = simple("projectile", entity -> entity instanceof Projectile);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> VISIBLE = simple("visible", entity -> !entity.isInvisible());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> INVISIBLE = simple("invisible", Entity::isInvisible);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> GLOWING = simple("glowing", Entity::isCurrentlyGlowing);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> IN_WATER = simple("in_water", Entity::isInWater);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> IN_WATER_OR_RAIN = simple("in_water_or_rain", Entity::isInWaterOrRain);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> IN_LIQUID = simple("in_liquid", Entity::isInLiquid);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> UNDERWATER = simple("underwater", Entity::isUnderWater);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ON_RAILS = simple("on_rails", Entity::isOnRails);
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> ON_FIRE = simple("on_fire", Entity::isOnFire);
+	UnitType<EntityFilter> ALIVE = simple("alive", Entity::isAlive);
+	UnitType<EntityFilter> DEAD = simple("dead", entity -> !entity.isAlive());
+	UnitType<EntityFilter> DEAD_OR_DYING = simple("dead_or_dying", EntityUtils::isDeadOrDying);
+	UnitType<EntityFilter> DAMAGEABLE = simple("damageable", EntityUtils::isDamageable);
+	UnitType<EntityFilter> LIVING = simple("living", entity -> entity instanceof LivingEntity);
+	UnitType<EntityFilter> MOB = simple("mob", entity -> entity instanceof Mob);
+	UnitType<EntityFilter> ENEMY = simple("enemy", entity -> entity instanceof Enemy);
+	UnitType<EntityFilter> PLAYER = simple("player", entity -> entity instanceof Player);
+	UnitType<EntityFilter> SURVIVAL_MODE = simple("survival_mode", EntityUtils::isSurvival);
+	UnitType<EntityFilter> ADVENTURE_MODE = simple("adventure_mode", EntityUtils::isAdventure);
+	UnitType<EntityFilter> SURVIVAL_LIKE_MODE = simple("survival_like_mode", EntityUtils::isSurvivalLike);
+	UnitType<EntityFilter> CREATIVE_MODE = simple("creative_mode", EntityUtils::isCreative);
+	UnitType<EntityFilter> SPECTATOR_MODE = simple("spectator_mode", Entity::isSpectator);
+	UnitType<EntityFilter> SPECTATOR_OR_CREATIVE_MODE = simple("spectator_or_creative_mode", EntityUtils::isSpectatorOrCreative);
+	UnitType<EntityFilter> ITEM = simple("item", entity -> entity instanceof ItemEntity);
+	UnitType<EntityFilter> PROJECTILE = simple("projectile", entity -> entity instanceof Projectile);
+	UnitType<EntityFilter> VISIBLE = simple("visible", entity -> !entity.isInvisible());
+	UnitType<EntityFilter> INVISIBLE = simple("invisible", Entity::isInvisible);
+	UnitType<EntityFilter> GLOWING = simple("glowing", Entity::isCurrentlyGlowing);
+	UnitType<EntityFilter> IN_WATER = simple("in_water", Entity::isInWater);
+	UnitType<EntityFilter> IN_WATER_OR_RAIN = simple("in_water_or_rain", Entity::isInWaterOrRain);
+	UnitType<EntityFilter> IN_LIQUID = simple("in_liquid", Entity::isInLiquid);
+	UnitType<EntityFilter> UNDERWATER = simple("underwater", Entity::isUnderWater);
+	UnitType<EntityFilter> ON_RAILS = simple("on_rails", Entity::isOnRails);
+	UnitType<EntityFilter> ON_FIRE = simple("on_fire", Entity::isOnFire);
 
 	static EntityFilter of(boolean value) {
 		return value ? AnyEntityFilter.INSTANCE : NoneEntityFilter.INSTANCE;
 	}
 
-	CustomRegistry<RegistryFriendlyByteBuf, EntityFilter> REGISTRY = CustomRegistry.<RegistryFriendlyByteBuf, EntityFilter>builder("entity_filter")
+	CustomRegistry<EntityFilter> REGISTRY = CustomRegistry.<EntityFilter>builder("entity_filter")
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			Codec.BOOL.flatComapMap(EntityFilter::of, filter -> {
 				if (filter == of(true)) {
@@ -97,10 +97,10 @@ public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<Reg
 		.build();
 
 	Codec<Ref<EntityFilter>> CODEC = REGISTRY.codec();
-	StreamCodec<RegistryFriendlyByteBuf, Ref<EntityFilter>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<ByteBuf, Ref<EntityFilter>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<EntityFilter>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityFilter> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<EntityFilter> registry) {
 		registry.register(NONE);
 		registry.register(ANY);
 
@@ -142,6 +142,7 @@ public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<Reg
 		registry.register(HasEffectEntityFilter.TYPE);
 		registry.register(PlayerProfileEntityFilter.TYPE);
 		registry.register(HasItemEntityFilter.TYPE);
+		registry.register(HasItemTagEntityFilter.TYPE);
 		registry.register(InDimensionEntityFilter.TYPE);
 		registry.register(IfEntityFilter.TYPE);
 
@@ -149,7 +150,7 @@ public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<Reg
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, EntityFilter> getRegistry() {
+	default CustomRegistry<EntityFilter> getRegistry() {
 		return REGISTRY;
 	}
 

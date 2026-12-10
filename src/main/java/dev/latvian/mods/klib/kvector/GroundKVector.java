@@ -4,12 +4,11 @@ import dev.latvian.mods.klib.block.BlockUtils;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public record GroundKVector(Ref<KVector> vector) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"ground",
 		"vector",
 		KVector.CODEC,
@@ -19,7 +18,7 @@ public record GroundKVector(Ref<KVector> vector) implements KVector {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

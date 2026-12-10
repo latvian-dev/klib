@@ -3,7 +3,6 @@ package dev.latvian.mods.klib.gradient;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.color.PositionedColor;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
 
@@ -47,7 +46,7 @@ public record FlatColorGradient(Color color) implements Gradient {
 		}
 	}
 
-	public static final DynamicType<ByteBuf, Gradient> TYPE = DynamicType.create(
+	public static final DynamicType<Gradient> TYPE = DynamicType.create(
 		"color",
 		"color",
 		Color.CODEC,
@@ -57,7 +56,7 @@ public record FlatColorGradient(Color color) implements Gradient {
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Gradient> type() {
+	public DynamicType<Gradient> type() {
 		return TYPE;
 	}
 

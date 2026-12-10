@@ -5,7 +5,6 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -15,22 +14,22 @@ public record CompositeInterpolation(Ref<Interpolation> in, Ref<Interpolation> o
 		return new CompositeInterpolation(inRef, outRef);
 	}
 
-	private static UnitType<ByteBuf, Interpolation> inOut(String id, EaseIn in, EaseOut out) {
+	private static UnitType<Interpolation> inOut(String id, EaseIn in, EaseOut out) {
 		return UnitType.create(id, new CompositeInterpolation(in.type.unit(), out.type.unit()));
 	}
 
-	public static final UnitType<ByteBuf, Interpolation> SINE = inOut("sine_in_out", EaseIn.SINE, EaseOut.SINE);
-	public static final UnitType<ByteBuf, Interpolation> QUAD = inOut("quad_in_out", EaseIn.QUAD, EaseOut.QUAD);
-	public static final UnitType<ByteBuf, Interpolation> CUBIC = inOut("cubic_in_out", EaseIn.CUBIC, EaseOut.CUBIC);
-	public static final UnitType<ByteBuf, Interpolation> QUART = inOut("quart_in_out", EaseIn.QUART, EaseOut.QUART);
-	public static final UnitType<ByteBuf, Interpolation> QUINT = inOut("quint_in_out", EaseIn.QUINT, EaseOut.QUINT);
-	public static final UnitType<ByteBuf, Interpolation> EXPO = inOut("expo_in_out", EaseIn.EXPO, EaseOut.EXPO);
-	public static final UnitType<ByteBuf, Interpolation> CIRC = inOut("circ_in_out", EaseIn.CIRC, EaseOut.CIRC);
-	public static final UnitType<ByteBuf, Interpolation> BACK = inOut("back_in_out", EaseIn.BACK, EaseOut.BACK);
-	public static final UnitType<ByteBuf, Interpolation> ELASTIC = inOut("elastic_in_out", EaseIn.ELASTIC, EaseOut.ELASTIC);
-	public static final UnitType<ByteBuf, Interpolation> BOUNCE = inOut("bounce_in_out", EaseIn.BOUNCE, EaseOut.BOUNCE);
+	public static final UnitType<Interpolation> SINE = inOut("sine_in_out", EaseIn.SINE, EaseOut.SINE);
+	public static final UnitType<Interpolation> QUAD = inOut("quad_in_out", EaseIn.QUAD, EaseOut.QUAD);
+	public static final UnitType<Interpolation> CUBIC = inOut("cubic_in_out", EaseIn.CUBIC, EaseOut.CUBIC);
+	public static final UnitType<Interpolation> QUART = inOut("quart_in_out", EaseIn.QUART, EaseOut.QUART);
+	public static final UnitType<Interpolation> QUINT = inOut("quint_in_out", EaseIn.QUINT, EaseOut.QUINT);
+	public static final UnitType<Interpolation> EXPO = inOut("expo_in_out", EaseIn.EXPO, EaseOut.EXPO);
+	public static final UnitType<Interpolation> CIRC = inOut("circ_in_out", EaseIn.CIRC, EaseOut.CIRC);
+	public static final UnitType<Interpolation> BACK = inOut("back_in_out", EaseIn.BACK, EaseOut.BACK);
+	public static final UnitType<Interpolation> ELASTIC = inOut("elastic_in_out", EaseIn.ELASTIC, EaseOut.ELASTIC);
+	public static final UnitType<Interpolation> BOUNCE = inOut("bounce_in_out", EaseIn.BOUNCE, EaseOut.BOUNCE);
 
-	public static final List<UnitType<ByteBuf, Interpolation>> EASING = List.of(
+	public static final List<UnitType<Interpolation>> EASING = List.of(
 		SINE,
 		QUAD,
 		CUBIC,
@@ -43,7 +42,7 @@ public record CompositeInterpolation(Ref<Interpolation> in, Ref<Interpolation> o
 		BOUNCE
 	);
 
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"composite",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Interpolation.CODEC.fieldOf("in").forGetter(CompositeInterpolation::in),
@@ -57,7 +56,7 @@ public record CompositeInterpolation(Ref<Interpolation> in, Ref<Interpolation> o
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

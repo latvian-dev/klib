@@ -9,6 +9,8 @@ import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import net.minecraft.core.ClientAsset;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -193,4 +195,12 @@ public interface MCStreamCodecs {
 		PlayerModelType.STREAM_CODEC, PlayerSkin::model,
 		(body, cape, elytra, model) -> new PlayerSkin(body, cape, elytra, model, true)
 	);
+
+	static <T> StreamCodec<ByteBuf, T> safeRegistry(Registry<T> registry) {
+		return ID.STREAM_CODEC.map(registry::getValue, registry::getKey);
+	}
+
+	static <T> StreamCodec<ByteBuf, Holder<T>> safeHolderRegistry(Registry<T> registry) {
+		return ID.STREAM_CODEC.map(id -> registry.get(id).get(), holder -> holder.unwrapKey().get().identifier());
+	}
 }

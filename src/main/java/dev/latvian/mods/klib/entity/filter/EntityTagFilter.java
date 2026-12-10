@@ -2,12 +2,11 @@ package dev.latvian.mods.klib.entity.filter;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.Entity;
 
 public record EntityTagFilter(String tag) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"tag",
 		"tag",
 		Codec.STRING,
@@ -17,7 +16,7 @@ public record EntityTagFilter(String tag) implements EntityFilter {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

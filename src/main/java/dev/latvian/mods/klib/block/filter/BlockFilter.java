@@ -11,31 +11,31 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.util.List;
 
-public interface BlockFilter extends BlockPredicate, CustomRegistryValue<RegistryFriendlyByteBuf, BlockFilter> {
-	static UnitType<RegistryFriendlyByteBuf, BlockFilter> simple(String id, SimpleBlockPredicate predicate) {
+public interface BlockFilter extends BlockPredicate, CustomRegistryValue<BlockFilter> {
+	static UnitType<BlockFilter> simple(String id, SimpleBlockPredicate predicate) {
 		return UnitType.create(id, type -> SimpleBlockFilter.simple(type, predicate));
 	}
 
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> NONE = UnitType.create("none", NoneBlockFilter.INSTANCE);
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> ANY = UnitType.create("any", AnyBlockFilter.INSTANCE);
+	UnitType<BlockFilter> NONE = UnitType.create("none", NoneBlockFilter.INSTANCE);
+	UnitType<BlockFilter> ANY = UnitType.create("any", AnyBlockFilter.INSTANCE);
 
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> VISIBLE = simple("visible", (_, _, state) -> KLibBlockStateProperties.of(state).visible());
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> PARTIAL = simple("partial", (_, _, state) -> KLibBlockStateProperties.of(state).partial());
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> EXPOSED = simple("exposed", BlockUtils::isBlockExposed);
-	UnitType<RegistryFriendlyByteBuf, BlockFilter> FLUID = simple("fluid", (_, _, state) -> KLibBlockStateProperties.of(state).fluid());
+	UnitType<BlockFilter> VISIBLE = simple("visible", (_, _, state) -> KLibBlockStateProperties.of(state).visible());
+	UnitType<BlockFilter> PARTIAL = simple("partial", (_, _, state) -> KLibBlockStateProperties.of(state).partial());
+	UnitType<BlockFilter> EXPOSED = simple("exposed", BlockUtils::isBlockExposed);
+	UnitType<BlockFilter> FLUID = simple("fluid", (_, _, state) -> KLibBlockStateProperties.of(state).fluid());
 
 	static BlockFilter of(boolean value) {
 		return value ? AnyBlockFilter.INSTANCE : NoneBlockFilter.INSTANCE;
 	}
 
-	CustomRegistry<RegistryFriendlyByteBuf, BlockFilter> REGISTRY = CustomRegistry.<RegistryFriendlyByteBuf, BlockFilter>builder("block_filter")
+	CustomRegistry<BlockFilter> REGISTRY = CustomRegistry.<BlockFilter>builder("block_filter")
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			Codec.BOOL.flatComapMap(BlockFilter::of, filter -> {
 				if (filter == of(true)) {
@@ -71,10 +71,10 @@ public interface BlockFilter extends BlockPredicate, CustomRegistryValue<Registr
 		.build();
 
 	Codec<Ref<BlockFilter>> CODEC = REGISTRY.codec();
-	StreamCodec<RegistryFriendlyByteBuf, Ref<BlockFilter>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<ByteBuf, Ref<BlockFilter>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BlockFilter>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BlockFilter> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<BlockFilter> registry) {
 		registry.register(NONE);
 		registry.register(ANY);
 
@@ -94,7 +94,7 @@ public interface BlockFilter extends BlockPredicate, CustomRegistryValue<Registr
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, BlockFilter> getRegistry() {
+	default CustomRegistry<BlockFilter> getRegistry() {
 		return REGISTRY;
 	}
 

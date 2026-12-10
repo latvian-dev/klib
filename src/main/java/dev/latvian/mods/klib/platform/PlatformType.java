@@ -16,7 +16,7 @@ public enum PlatformType implements StringRepresentable {
 	public static final PlatformType[] VALUES = values();
 	public static final Codec<PlatformType> CODEC = KLibCodecs.anyEnum(VALUES);
 	public static final StreamCodec<ByteBuf, PlatformType> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
-	public static final DataType<PlatformType> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<PlatformType> DATA_TYPE = DataType.of("platform_type", CODEC, STREAM_CODEC);
 
 	private final String name;
 

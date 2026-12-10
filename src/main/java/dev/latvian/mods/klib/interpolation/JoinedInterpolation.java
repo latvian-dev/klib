@@ -4,11 +4,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 import org.jspecify.annotations.NonNull;
 
 public record JoinedInterpolation(Ref<Interpolation> left, Ref<Interpolation> right) implements Interpolation {
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"joined",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Interpolation.CODEC.fieldOf("left").forGetter(JoinedInterpolation::left),
@@ -22,7 +21,7 @@ public record JoinedInterpolation(Ref<Interpolation> left, Ref<Interpolation> ri
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

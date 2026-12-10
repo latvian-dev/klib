@@ -3,14 +3,13 @@ package dev.latvian.mods.klib.entity.filter;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public record EntityOrFilter(List<Ref<EntityFilter>> filters) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"or",
 		"filters",
 		EntityFilter.CODEC.listOf(),
@@ -20,7 +19,7 @@ public record EntityOrFilter(List<Ref<EntityFilter>> filters) implements EntityF
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

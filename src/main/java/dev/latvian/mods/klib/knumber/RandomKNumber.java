@@ -6,11 +6,10 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.math.RandomUtils;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 
 public record RandomKNumber(Ref<KNumber> min, Ref<KNumber> max) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"random",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("min", KNumber.ZERO).forGetter(RandomKNumber::min),
@@ -24,7 +23,7 @@ public record RandomKNumber(Ref<KNumber> min, Ref<KNumber> max) implements KNumb
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

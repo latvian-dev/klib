@@ -22,16 +22,16 @@ import org.joml.Vector3fc;
 
 import java.util.List;
 
-public interface Shape extends CustomRegistryValue<ByteBuf, Shape> {
-	UnitType<ByteBuf, Shape> EMPTY = UnitType.create("empty", EmptyShape.INSTANCE);
-	UnitType<ByteBuf, Shape> UNIVERSE = UnitType.create("universe", UniverseShape.INSTANCE);
+public interface Shape extends CustomRegistryValue<Shape> {
+	UnitType<Shape> EMPTY = UnitType.create("empty", EmptyShape.INSTANCE);
+	UnitType<Shape> UNIVERSE = UnitType.create("universe", UniverseShape.INSTANCE);
 
-	CustomRegistry<ByteBuf, Shape> REGISTRY = CustomRegistry.create("shape", EMPTY);
+	CustomRegistry<Shape> REGISTRY = CustomRegistry.create("shape", EMPTY);
 	Codec<Ref<Shape>> CODEC = REGISTRY.codec();
 	StreamCodec<ByteBuf, Ref<Shape>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Shape>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, Shape> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<Shape> registry) {
 		registry.register(UNIVERSE);
 
 		registry.register(CubeShape.TYPE);
@@ -57,7 +57,7 @@ public interface Shape extends CustomRegistryValue<ByteBuf, Shape> {
 	}
 
 	@Override
-	default CustomRegistry<ByteBuf, Shape> getRegistry() {
+	default CustomRegistry<Shape> getRegistry() {
 		return REGISTRY;
 	}
 

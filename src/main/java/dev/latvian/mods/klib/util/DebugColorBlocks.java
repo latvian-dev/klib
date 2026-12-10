@@ -25,7 +25,7 @@ public enum DebugColorBlocks implements StringRepresentable {
 	public static final DebugColorBlocks[] VALUES = values();
 	public static final Codec<DebugColorBlocks> CODEC = KLibCodecs.anyEnum(VALUES);
 	public static final StreamCodec<ByteBuf, DebugColorBlocks> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
-	public static final DataType<DebugColorBlocks> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<DebugColorBlocks> DATA_TYPE = DataType.of("debug_color_blocks", VALUES);
 
 	public final String name;
 	public final BlockState[] states;

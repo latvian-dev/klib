@@ -50,7 +50,7 @@ public class KLibCommands {
 		);
 	}
 
-	private static <T> LiteralArgumentBuilder<CommandSourceStack> registryCommands(CustomRegistry<?, T> registry, CommandBuildContext context) {
+	private static <T> LiteralArgumentBuilder<CommandSourceStack> registryCommands(CustomRegistry<T> registry, CommandBuildContext context) {
 		var ops = context.createSerializationContext(JsonOps.INSTANCE);
 
 		return Commands.literal(registry.registryId())
@@ -64,7 +64,7 @@ public class KLibCommands {
 			);
 	}
 
-	private static <T> int list(CommandSourceStack source, CustomRegistry<?, T> registry, DynamicOps<JsonElement> ops) {
+	private static <T> int list(CommandSourceStack source, CustomRegistry<T> registry, DynamicOps<JsonElement> ops) {
 		var text = new ArrayList<Component>();
 		text.add(Component.literal("Types:").withStyle(ChatFormatting.GRAY));
 		var typesComponent = Component.empty();
@@ -111,7 +111,7 @@ public class KLibCommands {
 		for (var ref : registry.values()) {
 			valuesComponent.append(Component.literal("\n"));
 
-			var color = registry.getType(ref) instanceof UnitType<?, T> ? ChatFormatting.GOLD : ChatFormatting.GREEN;
+			var color = registry.getType(ref) instanceof UnitType<T> ? ChatFormatting.GOLD : ChatFormatting.GREEN;
 			int bytes = 0;
 
 			try {
@@ -162,13 +162,13 @@ public class KLibCommands {
 		return 1;
 	}
 
-	private static <T> int parse(CommandSourceStack source, CustomRegistry<?, T> registry, Ref<T> ref) {
+	private static <T> int parse(CommandSourceStack source, CustomRegistry<T> registry, Ref<T> ref) {
 		source.sendSuccess(() -> Component.literal("==="), false);
 
 		source.sendSuccess(() -> {
 			var component = Component.literal("Value: ");
 
-			if (registry.getOptionalType(ref) instanceof UnitType<?, T> unit) {
+			if (registry.getOptionalType(ref) instanceof UnitType<T> unit) {
 				component.append(Component.literal(unit.key()).withStyle(ChatFormatting.GOLD));
 			} else if (ref instanceof RefOfKey<?>) {
 				component.append(Component.literal("Unbound").withStyle(ChatFormatting.GREEN));

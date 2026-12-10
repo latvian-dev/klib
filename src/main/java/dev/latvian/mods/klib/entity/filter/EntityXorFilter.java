@@ -4,11 +4,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 
 public record EntityXorFilter(Ref<EntityFilter> a, Ref<EntityFilter> b) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"xor",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			EntityFilter.CODEC.fieldOf("a").forGetter(EntityXorFilter::a),
@@ -22,7 +21,7 @@ public record EntityXorFilter(Ref<EntityFilter> a, Ref<EntityFilter> b) implemen
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

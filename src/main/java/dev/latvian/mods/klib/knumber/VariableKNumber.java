@@ -2,13 +2,12 @@ package dev.latvian.mods.klib.knumber;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public record VariableKNumber(String name) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"variable",
 		"name",
 		Codec.STRING,
@@ -18,7 +17,7 @@ public record VariableKNumber(String name) implements KNumber {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

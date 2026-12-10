@@ -10,17 +10,16 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
 
 public record CylinderShape(float width, float height, AAFBB box) implements Shape {
-	public static final UnitType<ByteBuf, Shape> UNIT_CYLINDER = UnitType.create("unit_cylinder", new CylinderShape(1F, 1F));
-	public static final UnitType<ByteBuf, Shape> UNIT_CIRCLE = UnitType.create("unit_circle", new CylinderShape(1F, 0F));
+	public static final UnitType<Shape> UNIT_CYLINDER = UnitType.create("unit_cylinder", new CylinderShape(1F, 1F));
+	public static final UnitType<Shape> UNIT_CIRCLE = UnitType.create("unit_circle", new CylinderShape(1F, 0F));
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"cylinder",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Codec.FLOAT.optionalFieldOf("width", 1F).forGetter(CylinderShape::width),
@@ -38,7 +37,7 @@ public record CylinderShape(float width, float height, AAFBB box) implements Sha
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

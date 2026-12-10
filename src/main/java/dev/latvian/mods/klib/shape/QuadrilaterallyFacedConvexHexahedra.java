@@ -69,7 +69,7 @@ public class QuadrilaterallyFacedConvexHexahedra implements Shape, Consumer<Cons
 			return shape;
 		});
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"quadrilaterally_faced_convex_hexahedra",
 		CODEC,
 		STREAM_CODEC
@@ -130,7 +130,7 @@ public class QuadrilaterallyFacedConvexHexahedra implements Shape, Consumer<Cons
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

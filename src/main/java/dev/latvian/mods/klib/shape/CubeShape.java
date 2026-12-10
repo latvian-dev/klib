@@ -5,13 +5,12 @@ import dev.latvian.mods.klib.math.AAFBB;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 
 public record CubeShape(float size, AAFBB box) implements Shape {
-	public static final UnitType<ByteBuf, Shape> UNIT_CUBE = UnitType.create("unit_cube", new CubeShape(1F));
+	public static final UnitType<Shape> UNIT_CUBE = UnitType.create("unit_cube", new CubeShape(1F));
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"cube",
 		"size",
 		Codec.FLOAT,
@@ -25,7 +24,7 @@ public record CubeShape(float size, AAFBB box) implements Shape {
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-public record CustomRegistryArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> parser, CustomRegistry<?, T> registry) implements ArgumentType<Ref<T>> {
+public record CustomRegistryArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> parser, CustomRegistry<T> registry) implements ArgumentType<Ref<T>> {
 	private static final Dynamic2CommandExceptionType INVALID_ENUM = new Dynamic2CommandExceptionType((found, constants) -> Component.translatable("commands.neoforge.arguments.enum.invalid", constants, found));
 	private static final DynamicCommandExceptionType INVALID_DATA = new DynamicCommandExceptionType(error -> Component.literal("Parsing error: " + error));
 
@@ -98,7 +98,7 @@ public record CustomRegistryArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> pars
 			return new ArgumentTemplate<>(this, argument.registry);
 		}
 
-		public record ArgumentTemplate<T>(Info<T> info, CustomRegistry<?, T> registry) implements Template<CustomRegistryArgument<T>> {
+		public record ArgumentTemplate<T>(Info<T> info, CustomRegistry<T> registry) implements Template<CustomRegistryArgument<T>> {
 			@Override
 			public CustomRegistryArgument<T> instantiate(CommandBuildContext ctx) {
 				var ops = ctx.createSerializationContext(NbtOps.INSTANCE);

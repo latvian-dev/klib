@@ -26,14 +26,14 @@ import java.util.List;
 import java.util.Map;
 
 public record BlockStatePalette(
-	@Nullable UnitType<ByteBuf, BlockStatePalette> typeOverride,
+	@Nullable UnitType<BlockStatePalette> typeOverride,
 	Reference2IntMap<BlockState> map,
 	@Nullable BlockState singleState,
 	int totalWeight
-) implements CustomRegistryValue<ByteBuf, BlockStatePalette> {
+) implements CustomRegistryValue<BlockStatePalette> {
 	private static final DataResult<BlockState> NOT_SINGLE_BLOCK = KLibCodecErrors.error("Not a single block");
 
-	public static final DynamicType<ByteBuf, BlockStatePalette> TYPE = DynamicType.create(
+	public static final DynamicType<BlockStatePalette> TYPE = DynamicType.create(
 		"default",
 		"palette",
 		MCCodecs.STATE_TO_INT_MAP,
@@ -54,7 +54,7 @@ public record BlockStatePalette(
 			return new BlockStatePalette(map);
 		}
 
-		public UnitType<ByteBuf, BlockStatePalette> buildUnit(String key) {
+		public UnitType<BlockStatePalette> buildUnit(String key) {
 			return UnitType.create(key, type -> new BlockStatePalette(type, map, map.size() == 1 ? map.keySet().iterator().next() : null, map.values().intStream().sum()));
 		}
 	}
@@ -63,9 +63,9 @@ public record BlockStatePalette(
 		return new Builder();
 	}
 
-	public static final UnitType<ByteBuf, BlockStatePalette> EMPTY = builder().buildUnit("empty");
+	public static final UnitType<BlockStatePalette> EMPTY = builder().buildUnit("empty");
 
-	public static final CustomRegistry<ByteBuf, BlockStatePalette> REGISTRY = CustomRegistry.<ByteBuf, BlockStatePalette>builder("block_state_palette")
+	public static final CustomRegistry<BlockStatePalette> REGISTRY = CustomRegistry.<BlockStatePalette>builder("block_state_palette")
 		.defaultType(TYPE)
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			MCCodecs.BLOCK_STATE.flatComapMap(BlockStatePalette::new, palette -> {
@@ -84,7 +84,7 @@ public record BlockStatePalette(
 	public static final StreamCodec<ByteBuf, Ref<BlockStatePalette>> STREAM_CODEC = REGISTRY.streamCodec();
 	public static final DataType<Ref<BlockStatePalette>> DATA_TYPE = REGISTRY.dataType();
 
-	public static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, BlockStatePalette> collector) {
+	public static void builtInTypes(CustomRegistryTypeCollector<BlockStatePalette> collector) {
 		collector.register(EMPTY);
 	}
 
@@ -97,12 +97,12 @@ public record BlockStatePalette(
 	}
 
 	@Override
-	public CustomRegistry<ByteBuf, BlockStatePalette> getRegistry() {
+	public CustomRegistry<BlockStatePalette> getRegistry() {
 		return REGISTRY;
 	}
 
 	@Override
-	public DynamicType<ByteBuf, BlockStatePalette> type() {
+	public DynamicType<BlockStatePalette> type() {
 		return TYPE;
 	}
 

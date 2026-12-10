@@ -50,18 +50,18 @@ import java.util.SequencedMap;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
-public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
+public class CustomRegistry<V> implements Iterable<Ref<V>> {
 	private static final DataResult<Ref<?>> EMPTY_REF_ERROR = KLibCodecErrors.error("Empty ref");
 	private static final DataResult<Ref<?>> UNBOUND_VALUE_ERROR = KLibCodecErrors.error("Unbound value");
-	private static final Map<String, CustomRegistry<?, ?>> ALL0 = new Reference2ObjectLinkedOpenHashMap<>();
-	public static final Map<String, CustomRegistry<?, ?>> ALL = Collections.unmodifiableMap(ALL0);
-	private static final Map<DataType<?>, CustomRegistry<?, ?>> DATA_TYPE_TO_REGISTRY0 = new Reference2ObjectLinkedOpenHashMap<>();
-	public static final Map<DataType<?>, CustomRegistry<?, ?>> DATA_TYPE_TO_REGISTRY = Collections.unmodifiableMap(DATA_TYPE_TO_REGISTRY0);
+	private static final Map<String, CustomRegistry<?>> ALL0 = new Reference2ObjectLinkedOpenHashMap<>();
+	public static final Map<String, CustomRegistry<?>> ALL = Collections.unmodifiableMap(ALL0);
+	private static final Map<DataType<?>, CustomRegistry<?>> DATA_TYPE_TO_REGISTRY0 = new Reference2ObjectLinkedOpenHashMap<>();
+	public static final Map<DataType<?>, CustomRegistry<?>> DATA_TYPE_TO_REGISTRY = Collections.unmodifiableMap(DATA_TYPE_TO_REGISTRY0);
 
 	public static void registerAll(Consumer<CustomRegistryCollector> callback) {
 		ALL0.clear();
 		DATA_TYPE_TO_REGISTRY0.clear();
-		var list = new ArrayList<CustomRegistryCollector.Entry<?, ?>>();
+		var list = new ArrayList<CustomRegistryCollector.Entry<?>>();
 		callback.accept(list::add);
 
 		for (var entry : list) {
@@ -101,68 +101,75 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	private record CustomRegistryTypeCollectorImpl<B extends ByteBuf, V>(CustomRegistry<B, V> registry, List<CustomRegistryType<B, V>> list) implements CustomRegistryTypeCollector<B, V> {
+	private record CustomRegistryTypeCollectorImpl<V>(CustomRegistry<V> registry, List<CustomRegistryType<V>> list) implements CustomRegistryTypeCollector<V> {
 		@Override
-		public void register(CustomRegistryType<B, V> type) {
-			list.add(type);
+		public void register(CustomRegistryType<? extends V> type) {
+			list.add((CustomRegistryType) type);
 		}
 	}
 
-	private record ValueStreamCodec<B extends ByteBuf, T>(CustomRegistry<B, T> registry) implements StreamCodec<B, Ref<T>> {
+	private record ValueStreamCodec<T>(CustomRegistry<T> registry) implements StreamCodec<RegistryFriendlyByteBuf, Ref<T>> {
 		@Override
-		public Ref<T> decode(B buf) {
+		public Ref<T> decode(RegistryFriendlyByteBuf buf) {
 			return registry.decodeValue(buf);
 		}
 
 		@Override
-		public void encode(B buf, Ref<T> value) {
+		public void encode(RegistryFriendlyByteBuf buf, Ref<T> value) {
 			registry.encodeValue(buf, value);
 		}
 	}
 
-	public static class Builder<B extends ByteBuf, T> {
+	public static class Builder<T> {
 		private final String registryId;
 		private final CodeOrigin origin;
-		private CustomRegistryTypeProvider<B, T> typeProvider = null;
+		private CustomRegistryTypeProvider<T> typeProvider = null;
 		private UnaryOperator<Codec<T>> directCodecFactory = UnaryOperator.identity();
-		private CustomRegistryType<B, T> defaultType = null;
+		private CustomRegistryType<T> defaultType = null;
+		private boolean requiresRegistries = false;
 
 		private Builder(String registryId, CodeOrigin origin) {
 			this.registryId = registryId;
 			this.origin = origin;
 		}
 
-		public Builder<B, T> type(CustomRegistryTypeProvider<B, T> typeProvider) {
+		public Builder<T> type(CustomRegistryTypeProvider<T> typeProvider) {
 			this.typeProvider = typeProvider;
 			return this;
 		}
 
-		public Builder<B, T> customCodec(UnaryOperator<Codec<T>> directCodecFactory) {
+		public Builder<T> customCodec(UnaryOperator<Codec<T>> directCodecFactory) {
 			this.directCodecFactory = directCodecFactory;
 			return this;
 		}
 
-		public Builder<B, T> customCodec(Codec<T> customCodec) {
+		public Builder<T> customCodec(Codec<T> customCodec) {
 			return customCodec(directCodec -> KLibCodecs.or(customCodec, directCodec));
 		}
 
-		public Builder<B, T> defaultType(CustomRegistryType<B, T> defaultType) {
+		public Builder<T> defaultType(CustomRegistryType<T> defaultType) {
 			this.defaultType = defaultType;
 			return this;
 		}
 
-		public CustomRegistry<B, T> build() {
+		public Builder<T> requiresRegistries() {
+			this.requiresRegistries = true;
+			return this;
+		}
+
+		public CustomRegistry<T> build() {
 			return new CustomRegistry<>(
 				registryId,
 				origin,
 				typeProvider,
 				directCodecFactory,
-				defaultType
+				defaultType,
+				requiresRegistries
 			);
 		}
 	}
 
-	private static <B extends ByteBuf, T> Builder<B, T> builder(String registryId, CodeOrigin origin) {
+	private static <T> Builder<T> builder(String registryId, CodeOrigin origin) {
 		if (registryId == null || registryId.isEmpty()) {
 			throw new NullPointerException("registryId cannot be null or empty");
 		}
@@ -170,41 +177,42 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return new Builder<>(registryId.intern(), origin);
 	}
 
-	public static <B extends ByteBuf, T> Builder<B, T> builder(String registryId) {
+	public static <T> Builder<T> builder(String registryId) {
 		var origin = CodeOrigin.capture();
 		return builder(registryId, origin);
 	}
 
-	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId) {
+	public static <T> CustomRegistry<T> create(String registryId) {
 		var origin = CodeOrigin.capture();
-		return CustomRegistry.<B, T>builder(registryId, origin).build();
+		return CustomRegistry.<T>builder(registryId, origin).build();
 	}
 
-	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId, CustomRegistryType<B, T> defaultType) {
+	public static <T> CustomRegistry<T> create(String registryId, CustomRegistryType<T> defaultType) {
 		var origin = CodeOrigin.capture();
-		return CustomRegistry.<B, T>builder(registryId, origin).defaultType(defaultType).build();
+		return CustomRegistry.<T>builder(registryId, origin).defaultType(defaultType).build();
 	}
 
-	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId, UnaryOperator<Codec<T>> directCodecFactory) {
+	public static <T> CustomRegistry<T> create(String registryId, UnaryOperator<Codec<T>> directCodecFactory) {
 		var origin = CodeOrigin.capture();
-		return CustomRegistry.<B, T>builder(registryId, origin).customCodec(directCodecFactory).build();
+		return CustomRegistry.<T>builder(registryId, origin).customCodec(directCodecFactory).build();
 	}
 
 	private boolean isBound;
 	private final String registryId;
 	private final CodeOrigin origin;
-	private final CustomRegistryTypeProvider<B, V> typeProvider;
-	private final CustomRegistryType<B, V> defaultType;
+	private final CustomRegistryTypeProvider<V> typeProvider;
+	private final CustomRegistryType<V> defaultType;
+	private final boolean requiresRegistries;
 	private final List<CustomRegistryUpdateCallback<V>> onUpdate;
 
 	private final SequencedMap<String, RefOfKey<V>> keyRefMap;
-	private final SequencedMap<String, CustomRegistryType<B, V>> typeMap;
-	private List<CustomRegistryType<B, V>> typeList;
+	private final SequencedMap<String, CustomRegistryType<V>> typeMap;
+	private List<CustomRegistryType<V>> typeList;
 
-	public final Codec<CustomRegistryType<B, V>> typeCodec;
+	public final Codec<CustomRegistryType<V>> typeCodec;
 	private final Codec<V> directCodec;
 	private final Codec<Ref<V>> codec;
-	private final StreamCodec<B, Ref<V>> streamCodec;
+	private final StreamCodec<? super RegistryFriendlyByteBuf, Ref<V>> streamCodec;
 	private final DataType<Ref<V>> dataType;
 
 	private final Map<String, Ref<V>> serverValueMap;
@@ -212,23 +220,25 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	private List<String> keyList;
 	private List<Ref<V>> valueList;
 
-	private CustomRegistryTypeNetworkMap<B, V> networkTypeMap;
-	private CustomRegistryTypeNetworkMap<B, V> networkTypeMapOverride;
+	private CustomRegistryTypeNetworkMap<V> networkTypeMap;
+	private CustomRegistryTypeNetworkMap<V> networkTypeMapOverride;
 	private CustomRegistryValueNetworkMap<V> networkValueMap;
 	private CustomRegistryValueNetworkMap<V> networkValueMapOverride;
 
 	private CustomRegistry(
 		String registryId,
 		CodeOrigin origin,
-		@Nullable CustomRegistryTypeProvider<B, V> typeProvider,
+		@Nullable CustomRegistryTypeProvider<V> typeProvider,
 		UnaryOperator<Codec<V>> directCodecFactory,
-		@Nullable CustomRegistryType<B, V> defaultType
+		@Nullable CustomRegistryType<V> defaultType,
+		boolean requiresRegistries
 	) {
 		this.isBound = false;
 		this.registryId = registryId;
 		this.origin = origin;
 		this.typeProvider = typeProvider;
 		this.defaultType = defaultType;
+		this.requiresRegistries = requiresRegistries;
 		this.onUpdate = new ArrayList<>(0);
 
 		this.keyRefMap = new Reference2ObjectLinkedOpenHashMap<>();
@@ -237,7 +247,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		this.typeCodec = KLibCodecs.map(typeMap, KLibCodecs.INTERN_PATH, CustomRegistryType::key);
 		var unitCodec = KLibCodecs.INTERN_PATH.flatXmap(this::resolveUnitRef, Ref::unitKeyResult);
-		var typeField = this.defaultType instanceof DynamicType<?, ?> ? typeCodec.optionalFieldOf("type", this.defaultType) : typeCodec.fieldOf("type");
+		var typeField = this.defaultType instanceof DynamicType<?> ? typeCodec.optionalFieldOf("type", this.defaultType) : typeCodec.fieldOf("type");
 		this.directCodec = directCodecFactory.apply(typeField.dispatch(this::getType, CustomRegistryType::mapCodec));
 
 		var optionalDirectCodec = directCodec.flatComapMap(this::resolveValueRef, ref -> {
@@ -268,7 +278,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		this.codec = KLibCodecs.or(List.of(unitCodec, optionalDirectCodec, unresolvedValueCodec));
 		this.streamCodec = new ValueStreamCodec<>(this);
-		this.dataType = DataType.of(codec, Cast.to(streamCodec));
+		this.dataType = DataType.of("custom_registry/" + registryId, codec, Cast.to(streamCodec));
 
 		this.serverValueMap = new Reference2ObjectLinkedOpenHashMap<>(0);
 		this.clientValueMap = new Reference2ObjectLinkedOpenHashMap<>(0);
@@ -289,8 +299,12 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return origin;
 	}
 
+	public boolean requiresRegistries() {
+		return requiresRegistries;
+	}
+
 	private DataResult<Ref<V>> resolveUnitRef(String key) {
-		if (this.defaultType instanceof UnitType<B, V> unit && key.isEmpty()) {
+		if (this.defaultType instanceof UnitType<V> unit && key.isEmpty()) {
 			return DataResult.success(unit);
 		}
 
@@ -364,7 +378,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return new RefOfValue<>(value);
 	}
 
-	public void registerTypes(@Nullable Consumer<CustomRegistryTypeCollector<B, V>> callback) {
+	public void registerTypes(@Nullable Consumer<CustomRegistryTypeCollector<V>> callback) {
 		if (isBound) {
 			throw new IllegalStateException("Can't register types twice of registry " + registryId);
 		}
@@ -430,7 +444,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	public void readMeta(@Nullable CustomRegistryMetaInfo info) {
-		CustomRegistryTypeNetworkMap<B, V> override = null;
+		CustomRegistryTypeNetworkMap<V> override = null;
 
 		if (info != null) {
 			override = CustomRegistryTypeNetworkMap.create(info.typeInfos().size());
@@ -541,7 +555,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		newValueList.sort(WithKey.COMPARATOR);
 
-		if (defaultType instanceof UnitType<B, V> unit) {
+		if (defaultType instanceof UnitType<V> unit) {
 			newValueList.addFirst(unit);
 		}
 
@@ -612,25 +626,25 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	@Nullable
-	public CustomRegistryType<B, V> getOptionalType(Ref<V> ref) {
-		if (ref instanceof CustomRegistryOwnTypeProvider<?, ?> provider) {
+	public CustomRegistryType<V> getOptionalType(Ref<V> ref) {
+		if (ref instanceof CustomRegistryOwnTypeProvider<?> provider) {
 			//noinspection unchecked
-			return (CustomRegistryType<B, V>) provider.type();
+			return (CustomRegistryType<V>) provider.type();
 		}
 
 		return getOptionalType(ref.optionalValue());
 	}
 
 	@Nullable
-	public CustomRegistryType<B, V> getOptionalType(@Nullable V value) {
+	public CustomRegistryType<V> getOptionalType(@Nullable V value) {
 		if (value == null) {
 			return null;
-		} else if (value instanceof CustomRegistryOwnTypeProvider<?, ?> provider) {
+		} else if (value instanceof CustomRegistryOwnTypeProvider<?> provider) {
 			var type = provider.type();
 
 			if (type != null) {
 				//noinspection unchecked
-				return (CustomRegistryType<B, V>) type;
+				return (CustomRegistryType<V>) type;
 			}
 		}
 
@@ -641,9 +655,9 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		}
 
 		for (var ref : values()) {
-			if (ref instanceof UnitType<?, V> unit && ref.optionalValue() == value) {
+			if (ref instanceof UnitType<V> unit && ref.optionalValue() == value) {
 				//noinspection unchecked
-				return (UnitType<B, V>) unit;
+				return unit;
 			}
 		}
 
@@ -651,11 +665,11 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	@Nullable
-	public CustomRegistryType<B, V> getType(String key) {
+	public CustomRegistryType<V> getType(String key) {
 		return typeMap.get(key.intern());
 	}
 
-	public CustomRegistryType<B, V> getType(Ref<V> value) {
+	public CustomRegistryType<V> getType(Ref<V> value) {
 		var type = getOptionalType(value);
 
 		if (type != null) {
@@ -665,7 +679,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		throw new NullPointerException("Value " + value.optionalValue() + " does not have a type");
 	}
 
-	public CustomRegistryType<B, V> getType(V value) {
+	public CustomRegistryType<V> getType(V value) {
 		var type = getOptionalType(value);
 
 		if (type != null) {
@@ -688,15 +702,15 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return codec;
 	}
 
-	public StreamCodec<B, Ref<V>> streamCodec() {
-		return streamCodec;
+	public <B extends ByteBuf> StreamCodec<B, Ref<V>> streamCodec() {
+		return (StreamCodec) streamCodec;
 	}
 
 	public DataType<Ref<V>> dataType() {
 		return dataType;
 	}
 
-	public List<CustomRegistryType<B, V>> typeList() {
+	public List<CustomRegistryType<V>> typeList() {
 		return typeList;
 	}
 
@@ -713,12 +727,12 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return values().iterator();
 	}
 
-	public void encodeValue(B buf, @Nullable Ref<V> ref) {
+	public void encodeValue(RegistryFriendlyByteBuf buf, @Nullable Ref<V> ref) {
 		if (ref == null) {
 			VarInt.write(buf, 0);
 		} else if (ref == defaultType) {
 			VarInt.write(buf, 1);
-		} else if (ref instanceof UnitType<?, ?> unit) {
+		} else if (ref instanceof UnitType<?> unit) {
 			VarInt.write(buf, 2);
 			encodeType(buf, (UnitType) unit);
 		} else if (ref instanceof RefOfKey<V> v && v.value == null) {
@@ -761,7 +775,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	@Nullable
-	public Ref<V> decodeValue(B buf) {
+	public Ref<V> decodeValue(ByteBuf buf) {
 		int index = VarInt.read(buf);
 
 		if (index == 0) {
@@ -829,7 +843,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public CustomRegistryTypeNetworkMap<B, V> getNetworkTypeMap() {
+	public CustomRegistryTypeNetworkMap<V> getNetworkTypeMap() {
 		var o = networkTypeMapOverride;
 		return o == null ? networkTypeMap : o;
 	}
@@ -839,7 +853,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		return o == null ? networkValueMap : o;
 	}
 
-	public void encodeType(ByteBuf buf, @Nullable CustomRegistryType<B, V> value) {
+	public void encodeType(ByteBuf buf, @Nullable CustomRegistryType<V> value) {
 		if (value == null) {
 			VarInt.write(buf, 0);
 		} else {
@@ -854,7 +868,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 	}
 
 	@Nullable
-	public CustomRegistryType<B, V> decodeType(B buf) {
+	public CustomRegistryType<V> decodeType(ByteBuf buf) {
 		int index = VarInt.read(buf);
 
 		if (index == 0) {
@@ -872,10 +886,6 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	@ApiStatus.Internal
 	public ArgumentType<Ref<V>> createArgument(CommandBuildContext ctx) {
-		if (dataType == null) {
-			throw new NullPointerException("Registry " + registryId + " doesn't have a registered DataType");
-		}
-
 		var ops = ctx.createSerializationContext(NbtOps.INSTANCE);
 		return new CustomRegistryArgument<>(ops, TagParser.create(ops), this);
 	}
@@ -887,7 +897,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	public void setAllDynamicTypeProperties(int key, @Nullable Object value) {
 		for (var type : typeList) {
-			if (type instanceof DynamicType<?, ?> t) {
+			if (type instanceof DynamicType<?> t) {
 				t.setDynamicTypeProperty(key, value);
 			}
 		}

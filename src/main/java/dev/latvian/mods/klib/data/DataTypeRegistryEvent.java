@@ -1,11 +1,16 @@
 package dev.latvian.mods.klib.data;
 
-import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
-import dev.latvian.mods.klib.registry.CustomRegistryTypeEvent;
-import io.netty.buffer.ByteBuf;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.event.IModBusEvent;
 
-public class DataTypeRegistryEvent extends CustomRegistryTypeEvent<ByteBuf, DataType<?>> {
-	public DataTypeRegistryEvent(CustomRegistryTypeCollector<ByteBuf, DataType<?>> callback) {
-		super(callback);
+public class DataTypeRegistryEvent extends Event implements IModBusEvent {
+	private final DataTypeRegistry registry;
+
+	public DataTypeRegistryEvent(DataTypeRegistry registry) {
+		this.registry = registry;
+	}
+
+	public DataTypeRegistry getRegistry() {
+		return registry;
 	}
 }

@@ -2,16 +2,27 @@ package dev.latvian.mods.klib.registry;
 
 import com.mojang.serialization.MapCodec;
 import dev.latvian.mods.klib.util.CodeOrigin;
-import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
-public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements WithKey, CustomRegistryOwnTypeProvider<B, V> permits UnitType, DynamicType {
+import java.util.concurrent.atomic.AtomicInteger;
+
+public abstract sealed class CustomRegistryType<V> implements WithKey, CustomRegistryOwnTypeProvider<V> permits UnitType, DynamicType {
+	private static final AtomicInteger PROPERTY_ID_FACTORY = new AtomicInteger(0);
+
+	public static int newPropertyId() {
+		return PROPERTY_ID_FACTORY.incrementAndGet();
+	}
+
 	protected final String key;
 	protected final CodeOrigin origin;
 	protected MapCodec<V> mapCodec;
-	protected StreamCodec<? super B, V> streamCodec;
+	protected StreamCodec<? super RegistryFriendlyByteBuf, V> streamCodec;
 	protected int version;
+	private Int2ObjectMap<Object> properties;
 
 	CustomRegistryType(String key, CodeOrigin origin) {
 		this.key = key;
@@ -20,7 +31,7 @@ public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements
 	}
 
 	@Override
-	public CustomRegistryType<B, V> type() {
+	public CustomRegistryType<V> type() {
 		return this;
 	}
 
@@ -42,12 +53,12 @@ public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements
 		return mapCodec;
 	}
 
-	public StreamCodec<? super B, V> streamCodec() {
+	public StreamCodec<? super RegistryFriendlyByteBuf, V> streamCodec() {
 		return streamCodec;
 	}
 
 	@Nullable
-	public UnitType<B, V> unit() {
+	public UnitType<V> unit() {
 		return null;
 	}
 
@@ -57,6 +68,36 @@ public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements
 
 	public int version() {
 		return version;
+	}
+
+	public void setDynamicTypeProperty(int key, @Nullable Object value) {
+		if (value == null) {
+			if (properties != null) {
+				properties.remove(key);
+
+				if (properties.isEmpty()) {
+					properties = null;
+				}
+			}
+		} else {
+			if (properties == null) {
+				properties = new Int2ObjectArrayMap<>(3);
+			}
+
+			properties.put(key, value);
+		}
+	}
+
+	@Override
+	@Nullable
+	public <P> P getDynamicTypeProperty(int property, Class<P> type) {
+		var value = properties == null ? null : properties.get(property);
+
+		if (type.isInstance(value)) {
+			return (P) value;
+		}
+
+		return null;
 	}
 
 	@Override

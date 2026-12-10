@@ -2,7 +2,6 @@ package dev.latvian.mods.klib.interpolation;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.jspecify.annotations.NonNull;
 
@@ -23,7 +22,7 @@ public record ScaledInterpolation(float scale) implements Interpolation {
 		}
 	}
 
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"scaled",
 		"scale",
 		Codec.FLOAT,
@@ -33,7 +32,7 @@ public record ScaledInterpolation(float scale) implements Interpolation {
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

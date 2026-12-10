@@ -3,13 +3,12 @@ package dev.latvian.mods.klib.block.filter;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public record BlockNotFilter(Ref<BlockFilter> filter) implements BlockFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, BlockFilter> TYPE = DynamicType.create(
+	public static DynamicType<BlockFilter> TYPE = DynamicType.create(
 		"not",
 		"filter",
 		BlockFilter.CODEC,
@@ -19,7 +18,7 @@ public record BlockNotFilter(Ref<BlockFilter> filter) implements BlockFilter {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BlockFilter> type() {
+	public DynamicType<BlockFilter> type() {
 		return TYPE;
 	}
 

@@ -6,7 +6,6 @@ import dev.latvian.mods.klib.math.HitBuilder;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
 
@@ -14,7 +13,7 @@ public enum EmptyShape implements Shape {
 	INSTANCE;
 
 	@Override
-	public UnitType<ByteBuf, Shape> type() {
+	public UnitType<Shape> type() {
 		return EMPTY;
 	}
 

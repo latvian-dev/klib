@@ -1,13 +1,12 @@
 package dev.latvian.mods.klib.knumber;
 
 import dev.latvian.mods.klib.registry.UnitType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 
-public record SimpleKNumber(UnitType<RegistryFriendlyByteBuf, KNumber> type, Function<KNumberContext, Double> factory) implements KNumber {
+public record SimpleKNumber(UnitType<KNumber> type, Function<KNumberContext, Double> factory) implements KNumber {
 	@Override
 	public @Nullable Double get(KNumberContext ctx) {
 		return factory.apply(ctx);

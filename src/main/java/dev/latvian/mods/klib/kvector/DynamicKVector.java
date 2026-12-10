@@ -7,11 +7,10 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 
 public record DynamicKVector(Ref<KNumber> x, Ref<KNumber> y, Ref<KNumber> z) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"dynamic",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.fieldOf("x").forGetter(DynamicKVector::x),
@@ -27,7 +26,7 @@ public record DynamicKVector(Ref<KNumber> x, Ref<KNumber> y, Ref<KNumber> z) imp
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

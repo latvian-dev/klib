@@ -10,9 +10,9 @@ import dev.latvian.mods.klib.block.filter.BlockFilterTypeRegistryEvent;
 import dev.latvian.mods.klib.bulk.BulkLevelModification;
 import dev.latvian.mods.klib.bulk.BulkLevelModificationRegistryEvent;
 import dev.latvian.mods.klib.command.CustomRegistryRegistryEvent;
-import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.data.DataTypeCommandInfoRegistry;
 import dev.latvian.mods.klib.data.DataTypeCommandInfoRegistryEvent;
+import dev.latvian.mods.klib.data.DataTypeRegistry;
 import dev.latvian.mods.klib.data.DataTypeRegistryEvent;
 import dev.latvian.mods.klib.entity.filter.EntityFilter;
 import dev.latvian.mods.klib.entity.filter.EntityFilterTypeRegistryEvent;
@@ -222,7 +222,7 @@ public class NeoPlatformHelper extends PlatformHelper {
 	}
 
 	@Override
-	public void collectDataTypes(CustomRegistryTypeCollector<ByteBuf, DataType<?>> registry) {
+	public void collectDataTypes(DataTypeRegistry registry) {
 		super.collectDataTypes(registry);
 		ModLoader.postEvent(new DataTypeRegistryEvent(registry));
 	}
@@ -234,85 +234,85 @@ public class NeoPlatformHelper extends PlatformHelper {
 	}
 
 	@Override
-	public void collectInterpolationTypes(CustomRegistryTypeCollector<ByteBuf, Interpolation> registry) {
+	public void collectInterpolationTypes(CustomRegistryTypeCollector<Interpolation> registry) {
 		super.collectInterpolationTypes(registry);
 		ModLoader.postEvent(new InterpolationTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectShapeTypes(CustomRegistryTypeCollector<ByteBuf, Shape> registry) {
+	public void collectShapeTypes(CustomRegistryTypeCollector<Shape> registry) {
 		super.collectShapeTypes(registry);
 		ModLoader.postEvent(new ShapeTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectGradientTypes(CustomRegistryTypeCollector<ByteBuf, Gradient> registry) {
+	public void collectGradientTypes(CustomRegistryTypeCollector<Gradient> registry) {
 		super.collectGradientTypes(registry);
 		ModLoader.postEvent(new GradientTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectBlockStatePaletteTypes(CustomRegistryTypeCollector<ByteBuf, BlockStatePalette> registry) {
+	public void collectBlockStatePaletteTypes(CustomRegistryTypeCollector<BlockStatePalette> registry) {
 		super.collectBlockStatePaletteTypes(registry);
 		ModLoader.postEvent(new BlockStatePaletteTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectBlockCollectionTypes(CustomRegistryTypeCollector<ByteBuf, BlockCollection> registry) {
+	public void collectBlockCollectionTypes(CustomRegistryTypeCollector<BlockCollection> registry) {
 		super.collectBlockCollectionTypes(registry);
 		ModLoader.postEvent(new BlockCollectionTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectBlockFilterTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BlockFilter> registry) {
+	public void collectBlockFilterTypes(CustomRegistryTypeCollector<BlockFilter> registry) {
 		super.collectBlockFilterTypes(registry);
 		ModLoader.postEvent(new BlockFilterTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectEntityFilterTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityFilter> registry) {
+	public void collectEntityFilterTypes(CustomRegistryTypeCollector<EntityFilter> registry) {
 		super.collectEntityFilterTypes(registry);
 		ModLoader.postEvent(new EntityFilterTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectEntityNumberTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityNumber> registry) {
+	public void collectEntityNumberTypes(CustomRegistryTypeCollector<EntityNumber> registry) {
 		super.collectEntityNumberTypes(registry);
 		ModLoader.postEvent(new EntityNumberTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectKNumberTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KNumber> registry) {
+	public void collectKNumberTypes(CustomRegistryTypeCollector<KNumber> registry) {
 		super.collectKNumberTypes(registry);
 		ModLoader.postEvent(new KNumberTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectKVectorTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KVector> registry) {
+	public void collectKVectorTypes(CustomRegistryTypeCollector<KVector> registry) {
 		super.collectKVectorTypes(registry);
 		ModLoader.postEvent(new KVectorTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectIconTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, Icon> registry) {
+	public void collectIconTypes(CustomRegistryTypeCollector<Icon> registry) {
 		super.collectIconTypes(registry);
 		ModLoader.postEvent(new IconTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectBulkLevelModificationTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BulkLevelModification> registry) {
+	public void collectBulkLevelModificationTypes(CustomRegistryTypeCollector<BulkLevelModification> registry) {
 		super.collectBulkLevelModificationTypes(registry);
 		ModLoader.postEvent(new BulkLevelModificationRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectVisualTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, Visual> registry) {
+	public void collectVisualTypes(CustomRegistryTypeCollector<Visual> registry) {
 		super.collectVisualTypes(registry);
 		ModLoader.postEvent(new VisualTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectVolumeTypes(CustomRegistryTypeCollector<ByteBuf, Volume> registry) {
+	public void collectVolumeTypes(CustomRegistryTypeCollector<Volume> registry) {
 		super.collectVolumeTypes(registry);
 		ModLoader.postEvent(new VolumeRegistryEvent(registry));
 	}

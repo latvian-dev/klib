@@ -13,10 +13,10 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public class JsonRegistryReloadListener<T> extends JsonCodecReloadListener<T> {
-	public final CustomRegistry<?, T> registry;
+	public final CustomRegistry<T> registry;
 	public final RefType refType;
 
-	public JsonRegistryReloadListener(String rootPath, CustomRegistry<?, T> registry, RefType refType) {
+	public JsonRegistryReloadListener(String rootPath, CustomRegistry<T> registry, RefType refType) {
 		super(rootPath, registry.directCodec());
 		this.registry = registry;
 		this.refType = refType;

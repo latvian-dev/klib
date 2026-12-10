@@ -12,9 +12,9 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.StringPrefixList;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
@@ -23,10 +23,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.function.Function;
 
-public interface KNumber extends CustomRegistryValue<RegistryFriendlyByteBuf, KNumber>, CommandEvaluable {
+public interface KNumber extends CustomRegistryValue<KNumber>, CommandEvaluable {
 	StringPrefixList<KNumber> PREFIX_LIST = new StringPrefixList<>(KNumber::isStringLiteral);
 
-	CustomRegistry<RegistryFriendlyByteBuf, KNumber> REGISTRY = CustomRegistry.<RegistryFriendlyByteBuf, KNumber>builder("knumber")
+	CustomRegistry<KNumber> REGISTRY = CustomRegistry.<KNumber>builder("knumber")
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			Codec.DOUBLE.flatComapMap(KNumber::of, val -> {
 				if (val instanceof FixedKNumber fixed) {
@@ -41,23 +41,23 @@ public interface KNumber extends CustomRegistryValue<RegistryFriendlyByteBuf, KN
 		)))
 		.build();
 
-	static UnitType<RegistryFriendlyByteBuf, KNumber> simple(String id, Function<KNumberContext, Double> factory) {
+	static UnitType<KNumber> simple(String id, Function<KNumberContext, Double> factory) {
 		return UnitType.create(id, type -> new SimpleKNumber(type, factory));
 	}
 
-	UnitType<RegistryFriendlyByteBuf, KNumber> ZERO = UnitType.create("zero", FixedKNumber.ZERO);
-	UnitType<RegistryFriendlyByteBuf, KNumber> ONE = UnitType.create("one", FixedKNumber.ONE);
-	UnitType<RegistryFriendlyByteBuf, KNumber> HALF = UnitType.create("half", FixedKNumber.HALF);
-	UnitType<RegistryFriendlyByteBuf, KNumber> TWO = UnitType.create("two", FixedKNumber.TWO);
-	UnitType<RegistryFriendlyByteBuf, KNumber> PROGRESS = simple("progress", ctx -> ctx.progress);
-	UnitType<RegistryFriendlyByteBuf, KNumber> TIME = simple("time", ctx -> ctx.time);
-	UnitType<RegistryFriendlyByteBuf, KNumber> LIFESPAN = simple("lifespan", ctx -> ctx.lifespan);
-	UnitType<RegistryFriendlyByteBuf, KNumber> GAME_TIME = simple("game_time", ctx -> ctx.gameTime);
-	UnitType<RegistryFriendlyByteBuf, KNumber> GAME_DAY = simple("game_day", ctx -> ctx.gameDay);
-	UnitType<RegistryFriendlyByteBuf, KNumber> CLOCK = simple("clock", ctx -> ctx.clock);
+	UnitType<KNumber> ZERO = UnitType.create("zero", FixedKNumber.ZERO);
+	UnitType<KNumber> ONE = UnitType.create("one", FixedKNumber.ONE);
+	UnitType<KNumber> HALF = UnitType.create("half", FixedKNumber.HALF);
+	UnitType<KNumber> TWO = UnitType.create("two", FixedKNumber.TWO);
+	UnitType<KNumber> PROGRESS = simple("progress", ctx -> ctx.progress);
+	UnitType<KNumber> TIME = simple("time", ctx -> ctx.time);
+	UnitType<KNumber> LIFESPAN = simple("lifespan", ctx -> ctx.lifespan);
+	UnitType<KNumber> GAME_TIME = simple("game_time", ctx -> ctx.gameTime);
+	UnitType<KNumber> GAME_DAY = simple("game_day", ctx -> ctx.gameDay);
+	UnitType<KNumber> CLOCK = simple("clock", ctx -> ctx.clock);
 
 	Codec<Ref<KNumber>> CODEC = REGISTRY.codec();
-	StreamCodec<RegistryFriendlyByteBuf, Ref<KNumber>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<ByteBuf, Ref<KNumber>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<KNumber>> DATA_TYPE = REGISTRY.dataType();
 
 	static KNumber of(double number) {
@@ -74,7 +74,7 @@ public interface KNumber extends CustomRegistryValue<RegistryFriendlyByteBuf, KN
 		}
 	}
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KNumber> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<KNumber> registry) {
 		registry.register(ZERO);
 		registry.register(ONE);
 		registry.register(HALF);
@@ -110,7 +110,7 @@ public interface KNumber extends CustomRegistryValue<RegistryFriendlyByteBuf, KN
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, KNumber> getRegistry() {
+	default CustomRegistry<KNumber> getRegistry() {
 		return REGISTRY;
 	}
 

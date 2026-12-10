@@ -30,7 +30,7 @@ public enum EaseOut implements Interpolation, StringRepresentable {
 
 	public final String name;
 	public final EasingType function;
-	public final UnitType<ByteBuf, Interpolation> type;
+	public final UnitType<Interpolation> type;
 
 	EaseOut(String name, EasingType function) {
 		this.name = name;
@@ -39,7 +39,7 @@ public enum EaseOut implements Interpolation, StringRepresentable {
 	}
 
 	@Override
-	public UnitType<ByteBuf, Interpolation> type() {
+	public UnitType<Interpolation> type() {
 		return type;
 	}
 

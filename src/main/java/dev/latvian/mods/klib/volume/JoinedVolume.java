@@ -8,7 +8,6 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -22,7 +21,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public record JoinedVolume(List<Ref<Volume>> volumes, AABB box, AAIBB intBox) implements Volume {
-	public static final DynamicType<ByteBuf, Volume> TYPE = DynamicType.create(
+	public static final DynamicType<Volume> TYPE = DynamicType.create(
 		"joined",
 		"volumes",
 		Volume.CODEC.listOf(),
@@ -67,7 +66,7 @@ public record JoinedVolume(List<Ref<Volume>> volumes, AABB box, AAIBB intBox) im
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Volume> type() {
+	public DynamicType<Volume> type() {
 		return TYPE;
 	}
 

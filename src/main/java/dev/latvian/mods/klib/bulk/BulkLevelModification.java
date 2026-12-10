@@ -7,23 +7,23 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
+import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public interface BulkLevelModification extends CustomRegistryValue<RegistryFriendlyByteBuf, BulkLevelModification> {
-	UnitType<RegistryFriendlyByteBuf, BulkLevelModification> NONE = UnitType.create("none", NoneLevelModification.INSTANCE);
+public interface BulkLevelModification extends CustomRegistryValue<BulkLevelModification> {
+	UnitType<BulkLevelModification> NONE = UnitType.create("none", NoneLevelModification.INSTANCE);
 
-	CustomRegistry<RegistryFriendlyByteBuf, BulkLevelModification> REGISTRY = CustomRegistry.create("bulk_level_modification", NONE);
+	CustomRegistry<BulkLevelModification> REGISTRY = CustomRegistry.create("bulk_level_modification", NONE);
 
 	Codec<Ref<BulkLevelModification>> CODEC = REGISTRY.codec();
-	StreamCodec<RegistryFriendlyByteBuf, Ref<BulkLevelModification>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<ByteBuf, Ref<BulkLevelModification>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BulkLevelModification>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BulkLevelModification> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<BulkLevelModification> registry) {
 		registry.register(BulkLevelModificationBundle.TYPE);
 		registry.register(SingleBlockLevelModification.TYPE);
 		registry.register(ReplaceCuboidBlocks.TYPE);
@@ -37,7 +37,7 @@ public interface BulkLevelModification extends CustomRegistryValue<RegistryFrien
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, BulkLevelModification> getRegistry() {
+	default CustomRegistry<BulkLevelModification> getRegistry() {
 		return REGISTRY;
 	}
 

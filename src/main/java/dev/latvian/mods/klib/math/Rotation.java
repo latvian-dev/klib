@@ -97,8 +97,8 @@ public record Rotation(float yaw, float pitch, float roll, Type type) {
 		Rotation::deg
 	);
 
-	public static final DataType<Rotation> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
-	public static final DataType<Rotation> DATA_TYPE_WITH_ROLL = DataType.of(CODEC_WITH_ROLL, STREAM_CODEC_WITH_ROLL);
+	public static final DataType<Rotation> DATA_TYPE = DataType.of("rotation", CODEC, STREAM_CODEC);
+	public static final DataType<Rotation> DATA_TYPE_WITH_ROLL = DataType.of("rotation_with_roll", CODEC_WITH_ROLL, STREAM_CODEC_WITH_ROLL);
 
 	public static final Rotation NONE = new Rotation(0F, 0F, 0F, Type.RAD);
 

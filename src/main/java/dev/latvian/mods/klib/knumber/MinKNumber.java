@@ -4,11 +4,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 
 public record MinKNumber(Ref<KNumber> a, Ref<KNumber> b) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"min",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.fieldOf("a").forGetter(MinKNumber::a),
@@ -22,7 +21,7 @@ public record MinKNumber(Ref<KNumber> a, Ref<KNumber> b) implements KNumber {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

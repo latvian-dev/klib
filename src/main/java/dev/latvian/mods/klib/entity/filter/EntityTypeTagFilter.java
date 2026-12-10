@@ -2,13 +2,12 @@ package dev.latvian.mods.klib.entity.filter;
 
 import dev.latvian.mods.klib.registry.DynamicType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 public record EntityTypeTagFilter(TagKey<EntityType<?>> tag) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"type_tag",
 		"tag",
 		TagKey.codec(Registries.ENTITY_TYPE),
@@ -18,7 +17,7 @@ public record EntityTypeTagFilter(TagKey<EntityType<?>> tag) implements EntityFi
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

@@ -9,7 +9,6 @@ import dev.latvian.mods.klib.math.Vec3f;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3fc;
@@ -30,7 +29,7 @@ public record VoxelShapeBox(List<Line3f> edges, List<AAFBB> boxes, boolean singl
 	public static final VoxelShapeBox CENTERED_Y_AXIS = of(AAFBB.CENTERED_Y_AXIS);
 	public static final VoxelShapeBox CENTERED_Z_AXIS = of(AAFBB.CENTERED_Z_AXIS);
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"voxel_shape",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Line3f.CODEC.listOf().fieldOf("edges").forGetter(VoxelShapeBox::edges),
@@ -132,7 +131,7 @@ public record VoxelShapeBox(List<Line3f> edges, List<AAFBB> boxes, boolean singl
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

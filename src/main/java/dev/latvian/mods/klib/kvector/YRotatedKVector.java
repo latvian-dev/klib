@@ -7,12 +7,11 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public record YRotatedKVector(Ref<KVector> vector, Ref<KNumber> angle) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"y_rotated",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KVector.CODEC.fieldOf("vector").forGetter(YRotatedKVector::vector),
@@ -26,7 +25,7 @@ public record YRotatedKVector(Ref<KVector> vector, Ref<KNumber> angle) implement
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

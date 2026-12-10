@@ -8,7 +8,6 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.CustomRegistryType;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 
@@ -16,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record PositionedBlockStatePalette(List<BlockPos> positions, Ref<BlockStatePalette> palette) implements BlockCollection {
-	public static final DynamicType<ByteBuf, BlockCollection> TYPE = DynamicType.create(
+	public static final DynamicType<BlockCollection> TYPE = DynamicType.create(
 		"palette",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			BlockPos.CODEC.listOf().optionalFieldOf("positions", List.of()).forGetter(PositionedBlockStatePalette::positions),
@@ -30,7 +29,7 @@ public record PositionedBlockStatePalette(List<BlockPos> positions, Ref<BlockSta
 	);
 
 	@Override
-	public CustomRegistryType<ByteBuf, BlockCollection> type() {
+	public CustomRegistryType<BlockCollection> type() {
 		return TYPE;
 	}
 

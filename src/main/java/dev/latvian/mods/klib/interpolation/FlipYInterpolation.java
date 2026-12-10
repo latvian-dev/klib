@@ -2,11 +2,10 @@ package dev.latvian.mods.klib.interpolation;
 
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 import org.jspecify.annotations.NonNull;
 
 public record FlipYInterpolation(Ref<Interpolation> interpolation) implements Interpolation {
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"flip_y",
 		"interpolation",
 		Interpolation.CODEC,
@@ -16,7 +15,7 @@ public record FlipYInterpolation(Ref<Interpolation> interpolation) implements In
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

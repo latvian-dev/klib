@@ -5,11 +5,10 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 
 public record ClampedKNumber(Ref<KNumber> value, Ref<KNumber> min, Ref<KNumber> max) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"clamped",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.fieldOf("value").forGetter(ClampedKNumber::value),
@@ -25,7 +24,7 @@ public record ClampedKNumber(Ref<KNumber> value, Ref<KNumber> min, Ref<KNumber> 
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

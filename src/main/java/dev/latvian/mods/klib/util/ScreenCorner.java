@@ -9,7 +9,8 @@ public enum ScreenCorner implements StringRepresentable {
 	BOTTOM_LEFT("bottom_left"),
 	BOTTOM_RIGHT("bottom_right");
 
-	public static final DataType<ScreenCorner> DATA_TYPE = DataType.of(values());
+	public static final ScreenCorner[] VALUES = values();
+	public static final DataType<ScreenCorner> DATA_TYPE = DataType.of("screen_corner", VALUES);
 
 	private final String name;
 

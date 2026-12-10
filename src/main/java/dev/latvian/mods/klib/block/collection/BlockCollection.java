@@ -15,21 +15,21 @@ import net.minecraft.util.RandomSource;
 import java.util.ArrayList;
 import java.util.List;
 
-public interface BlockCollection extends CustomRegistryValue<ByteBuf, BlockCollection> {
-	UnitType<ByteBuf, BlockCollection> EMPTY = UnitType.create("empty", EmptyBlockCollection.INSTANCE);
-	CustomRegistry<ByteBuf, BlockCollection> REGISTRY = CustomRegistry.create("block_collection", PositionedBlock.TYPE);
+public interface BlockCollection extends CustomRegistryValue<BlockCollection> {
+	UnitType<BlockCollection> EMPTY = UnitType.create("empty", EmptyBlockCollection.INSTANCE);
+	CustomRegistry<BlockCollection> REGISTRY = CustomRegistry.create("block_collection", PositionedBlock.TYPE);
 	Codec<Ref<BlockCollection>> CODEC = REGISTRY.codec();
 	StreamCodec<ByteBuf, Ref<BlockCollection>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BlockCollection>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, BlockCollection> collector) {
+	static void builtInTypes(CustomRegistryTypeCollector<BlockCollection> collector) {
 		collector.register(EMPTY);
 		collector.register(PositionedBlockCollection.TYPE);
 		collector.register(PositionedBlockStatePalette.TYPE);
 	}
 
 	@Override
-	default CustomRegistry<ByteBuf, BlockCollection> getRegistry() {
+	default CustomRegistry<BlockCollection> getRegistry() {
 		return REGISTRY;
 	}
 

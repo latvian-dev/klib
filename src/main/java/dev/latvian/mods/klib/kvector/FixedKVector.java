@@ -5,12 +5,11 @@ import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
 public record FixedKVector(Vec3 vec) implements KVector, PrefersDirectCodec {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"fixed",
 		"vec",
 		MCCodecs.VEC3S,
@@ -20,7 +19,7 @@ public record FixedKVector(Vec3 vec) implements KVector, PrefersDirectCodec {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

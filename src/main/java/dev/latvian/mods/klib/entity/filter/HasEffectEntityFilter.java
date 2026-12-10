@@ -1,24 +1,25 @@
 package dev.latvian.mods.klib.entity.filter;
 
+import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public record HasEffectEntityFilter(Holder<MobEffect> effect) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"has_effect",
 		"effect",
 		MobEffect.CODEC,
-		MobEffect.STREAM_CODEC,
+		MCStreamCodecs.safeHolderRegistry(BuiltInRegistries.MOB_EFFECT),
 		HasEffectEntityFilter::new,
 		HasEffectEntityFilter::effect
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

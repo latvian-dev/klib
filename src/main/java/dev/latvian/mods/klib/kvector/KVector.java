@@ -21,12 +21,12 @@ import dev.latvian.mods.klib.registry.StringPrefixList;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
 import dev.latvian.mods.klib.util.IntOrUUID;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -38,10 +38,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.function.Function;
 
-public interface KVector extends CustomRegistryValue<RegistryFriendlyByteBuf, KVector>, CommandEvaluable {
+public interface KVector extends CustomRegistryValue<KVector>, CommandEvaluable {
 	StringPrefixList<KVector> PREFIX_LIST = new StringPrefixList<>(KVector::isStringLiteral);
 
-	CustomRegistry<RegistryFriendlyByteBuf, KVector> REGISTRY = CustomRegistry.<RegistryFriendlyByteBuf, KVector>builder("kvector")
+	CustomRegistry<KVector> REGISTRY = CustomRegistry.<KVector>builder("kvector")
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			MCCodecs.EXPLICIT_BLOCK_POS.flatComapMap(KVector::of, val -> {
 				if (val instanceof BlockPosKVector v) {
@@ -69,18 +69,18 @@ public interface KVector extends CustomRegistryValue<RegistryFriendlyByteBuf, KV
 		)))
 		.build();
 
-	static UnitType<RegistryFriendlyByteBuf, KVector> simple(String id, Function<KNumberContext, Vec3> factory) {
+	static UnitType<KVector> simple(String id, Function<KNumberContext, Vec3> factory) {
 		return UnitType.create(id, type -> new SimpleKVector(type, factory));
 	}
 
-	UnitType<RegistryFriendlyByteBuf, KVector> ZERO = UnitType.create("zero", new FixedKVector(Vec3.ZERO));
-	UnitType<RegistryFriendlyByteBuf, KVector> ONE = UnitType.create("one", new FixedKVector(KMath.ONE_VEC3));
-	UnitType<RegistryFriendlyByteBuf, KVector> ORIGIN = simple("origin", ctx -> ctx.originPos);
-	UnitType<RegistryFriendlyByteBuf, KVector> SOURCE = simple("source", ctx -> ctx.sourcePos);
-	UnitType<RegistryFriendlyByteBuf, KVector> TARGET = simple("target", ctx -> ctx.targetPos);
+	UnitType<KVector> ZERO = UnitType.create("zero", new FixedKVector(Vec3.ZERO));
+	UnitType<KVector> ONE = UnitType.create("one", new FixedKVector(KMath.ONE_VEC3));
+	UnitType<KVector> ORIGIN = simple("origin", ctx -> ctx.originPos);
+	UnitType<KVector> SOURCE = simple("source", ctx -> ctx.sourcePos);
+	UnitType<KVector> TARGET = simple("target", ctx -> ctx.targetPos);
 
 	Codec<Ref<KVector>> CODEC = REGISTRY.codec();
-	StreamCodec<RegistryFriendlyByteBuf, Ref<KVector>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<ByteBuf, Ref<KVector>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<KVector>> DATA_TYPE = REGISTRY.dataType();
 
 	static FixedKVector of(Vec3 vec) {
@@ -117,7 +117,7 @@ public interface KVector extends CustomRegistryValue<RegistryFriendlyByteBuf, KV
 		return of(pos.x(), pos.y(), pos.z());
 	}
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KVector> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<KVector> registry) {
 		registry.register(ZERO);
 		registry.register(ONE);
 		registry.register(ORIGIN);
@@ -166,7 +166,7 @@ public interface KVector extends CustomRegistryValue<RegistryFriendlyByteBuf, KV
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, KVector> getRegistry() {
+	default CustomRegistry<KVector> getRegistry() {
 		return REGISTRY;
 	}
 

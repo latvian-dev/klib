@@ -6,7 +6,6 @@ import dev.latvian.mods.klib.registry.Ref;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record BulkLevelModificationBundle(List<Ref<BulkLevelModification>> list) implements BulkLevelModification, BlockModificationConsumer {
-	public static final DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> TYPE = DynamicType.create(
+	public static final DynamicType<BulkLevelModification> TYPE = DynamicType.create(
 		"bundle",
 		"list",
 		BulkLevelModification.CODEC.listOf(),
@@ -24,7 +23,7 @@ public record BulkLevelModificationBundle(List<Ref<BulkLevelModification>> list)
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> type() {
+	public DynamicType<BulkLevelModification> type() {
 		return TYPE;
 	}
 

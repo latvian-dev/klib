@@ -18,24 +18,24 @@ import net.minecraft.util.RandomSource;
 
 import java.util.List;
 
-public interface Gradient extends CustomRegistryValue<ByteBuf, Gradient> {
-	UnitType<ByteBuf, Gradient> EMPTY = UnitType.create("empty", FlatColorGradient.EMPTY);
-	UnitType<ByteBuf, Gradient> WHITE = UnitType.create("white", FlatColorGradient.WHITE);
-	UnitType<ByteBuf, Gradient> EMPTY_WHITE = UnitType.create("empty_white", FlatColorGradient.EMPTY_WHITE);
-	UnitType<ByteBuf, Gradient> BLACK = UnitType.create("black", FlatColorGradient.BLACK);
-	UnitType<ByteBuf, Gradient> RED = UnitType.create("red", FlatColorGradient.RED);
-	UnitType<ByteBuf, Gradient> GREEN = UnitType.create("green", FlatColorGradient.GREEN);
-	UnitType<ByteBuf, Gradient> BLUE = UnitType.create("blue", FlatColorGradient.BLUE);
-	UnitType<ByteBuf, Gradient> YELLOW = UnitType.create("yellow", FlatColorGradient.YELLOW);
-	UnitType<ByteBuf, Gradient> MAGENTA = UnitType.create("magenta", FlatColorGradient.MAGENTA);
-	UnitType<ByteBuf, Gradient> CYAN = UnitType.create("cyan", FlatColorGradient.CYAN);
+public interface Gradient extends CustomRegistryValue<Gradient> {
+	UnitType<Gradient> EMPTY = UnitType.create("empty", FlatColorGradient.EMPTY);
+	UnitType<Gradient> WHITE = UnitType.create("white", FlatColorGradient.WHITE);
+	UnitType<Gradient> EMPTY_WHITE = UnitType.create("empty_white", FlatColorGradient.EMPTY_WHITE);
+	UnitType<Gradient> BLACK = UnitType.create("black", FlatColorGradient.BLACK);
+	UnitType<Gradient> RED = UnitType.create("red", FlatColorGradient.RED);
+	UnitType<Gradient> GREEN = UnitType.create("green", FlatColorGradient.GREEN);
+	UnitType<Gradient> BLUE = UnitType.create("blue", FlatColorGradient.BLUE);
+	UnitType<Gradient> YELLOW = UnitType.create("yellow", FlatColorGradient.YELLOW);
+	UnitType<Gradient> MAGENTA = UnitType.create("magenta", FlatColorGradient.MAGENTA);
+	UnitType<Gradient> CYAN = UnitType.create("cyan", FlatColorGradient.CYAN);
 
-	UnitType<ByteBuf, Gradient> FADE_OUT_WHITE = UnitType.create("fade_out_white", new LinearGradient(Color.WHITE, Color.TRANSPARENT_WHITE));
-	UnitType<ByteBuf, Gradient> FADE_OUT_BLACK = UnitType.create("fade_out_black", new LinearGradient(Color.BLACK, Color.TRANSPARENT));
-	UnitType<ByteBuf, Gradient> FADE_IN_WHITE = UnitType.create("fade_in_white", new LinearGradient(Color.TRANSPARENT_WHITE, Color.WHITE));
-	UnitType<ByteBuf, Gradient> FADE_IN_BLACK = UnitType.create("fade_in_black", new LinearGradient(Color.TRANSPARENT, Color.BLACK));
+	UnitType<Gradient> FADE_OUT_WHITE = UnitType.create("fade_out_white", new LinearGradient(Color.WHITE, Color.TRANSPARENT_WHITE));
+	UnitType<Gradient> FADE_OUT_BLACK = UnitType.create("fade_out_black", new LinearGradient(Color.BLACK, Color.TRANSPARENT));
+	UnitType<Gradient> FADE_IN_WHITE = UnitType.create("fade_in_white", new LinearGradient(Color.TRANSPARENT_WHITE, Color.WHITE));
+	UnitType<Gradient> FADE_IN_BLACK = UnitType.create("fade_in_black", new LinearGradient(Color.TRANSPARENT, Color.BLACK));
 
-	CustomRegistry<ByteBuf, Gradient> REGISTRY = CustomRegistry.<ByteBuf, Gradient>builder("gradient")
+	CustomRegistry<Gradient> REGISTRY = CustomRegistry.<Gradient>builder("gradient")
 		.defaultType(EMPTY)
 		.customCodec(directCodec -> KLibCodecs.or(List.of(
 			Color.CODEC.<Gradient>flatComapMap(FlatColorGradient::of, gradient -> {
@@ -53,7 +53,7 @@ public interface Gradient extends CustomRegistryValue<ByteBuf, Gradient> {
 	StreamCodec<ByteBuf, Ref<Gradient>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Gradient>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, Gradient> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<Gradient> registry) {
 		registry.register(WHITE);
 		registry.register(EMPTY_WHITE);
 		registry.register(BLACK);
@@ -76,7 +76,7 @@ public interface Gradient extends CustomRegistryValue<ByteBuf, Gradient> {
 	}
 
 	@Override
-	default CustomRegistry<ByteBuf, Gradient> getRegistry() {
+	default CustomRegistry<Gradient> getRegistry() {
 		return REGISTRY;
 	}
 

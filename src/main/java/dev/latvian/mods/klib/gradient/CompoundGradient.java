@@ -5,14 +5,13 @@ import dev.latvian.mods.klib.color.PositionedColor;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.util.EasingType;
 
 import java.util.Arrays;
 import java.util.List;
 
 public final class CompoundGradient implements Gradient {
-	public static final DynamicType<ByteBuf, Gradient> TYPE = DynamicType.create(
+	public static final DynamicType<Gradient> TYPE = DynamicType.create(
 		"compound",
 		"colors",
 		PositionedColor.LIST_CODEC,
@@ -50,6 +49,11 @@ public final class CompoundGradient implements Gradient {
 
 	public CompoundGradient(List<PositionedColor> colors) {
 		this(colors.toArray(PositionedColor.EMPTY_ARRAY));
+	}
+
+	@Override
+	public DynamicType<Gradient> type() {
+		return TYPE;
 	}
 
 	@Override

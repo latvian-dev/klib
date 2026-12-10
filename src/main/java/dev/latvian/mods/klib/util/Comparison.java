@@ -1,6 +1,10 @@
 package dev.latvian.mods.klib.util;
 
+import com.mojang.serialization.Codec;
+import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.data.DataType;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.function.IntFunction;
@@ -15,7 +19,9 @@ public enum Comparison implements StringRepresentable {
 
 	public static final Comparison[] VALUES = values();
 	public static final IntFunction<Comparison[]> ARRAY_FACTORY = Comparison[]::new;
-	public static final DataType<Comparison> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<Comparison> DATA_TYPE = DataType.of("comparison", VALUES);
+	public static final Codec<Comparison> CODEC = DATA_TYPE.codec();
+	public static final StreamCodec<ByteBuf, Comparison> STREAM_CODEC = KLibStreamCodecs.toBasic(DATA_TYPE.streamCodec());
 
 	public final String name;
 	public final String symbol;

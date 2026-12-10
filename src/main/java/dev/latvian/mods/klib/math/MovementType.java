@@ -14,7 +14,7 @@ public enum MovementType implements StringRepresentable {
 	CUBIC("cubic");
 
 	public static final MovementType[] VALUES = values();
-	public static final DataType<MovementType> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<MovementType> DATA_TYPE = DataType.of("movement_type", VALUES);
 
 	private final String name;
 

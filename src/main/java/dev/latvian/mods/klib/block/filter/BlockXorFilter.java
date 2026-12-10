@@ -5,13 +5,12 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public record BlockXorFilter(Ref<BlockFilter> a, Ref<BlockFilter> b) implements BlockFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, BlockFilter> TYPE = DynamicType.create(
+	public static DynamicType<BlockFilter> TYPE = DynamicType.create(
 		"xor",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			BlockFilter.CODEC.fieldOf("a").forGetter(BlockXorFilter::a),
@@ -25,7 +24,7 @@ public record BlockXorFilter(Ref<BlockFilter> a, Ref<BlockFilter> b) implements 
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BlockFilter> type() {
+	public DynamicType<BlockFilter> type() {
 		return TYPE;
 	}
 

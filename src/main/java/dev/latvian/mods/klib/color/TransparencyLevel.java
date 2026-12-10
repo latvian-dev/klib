@@ -15,7 +15,7 @@ public enum TransparencyLevel {
 	public static final TransparencyLevel[] VALUES = values();
 	public static final Codec<TransparencyLevel> CODEC = KLibCodecs.anyEnum(VALUES);
 	public static final StreamCodec<ByteBuf, TransparencyLevel> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
-	public static final DataType<TransparencyLevel> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<TransparencyLevel> DATA_TYPE = DataType.of("transparency_level", CODEC, STREAM_CODEC);
 
 	public TransparencyLevel min(TransparencyLevel other) {
 		return VALUES[Math.min(ordinal(), other.ordinal())];

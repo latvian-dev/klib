@@ -7,13 +7,12 @@ import dev.latvian.mods.klib.math.Vec3f;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import org.joml.Vector3fc;
 
 public record CuboidShape(Vector3fc size, AAFBB box) implements Shape {
-	public static final UnitType<ByteBuf, Shape> UNIT_SQUARE = UnitType.create("unit_square", new CuboidShape(Vec3f.of(1F, 0F, 1F)));
+	public static final UnitType<Shape> UNIT_SQUARE = UnitType.create("unit_square", new CuboidShape(Vec3f.of(1F, 0F, 1F)));
 
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"cuboid",
 		"size",
 		JOMLCodecs.VEC3C,
@@ -27,7 +26,7 @@ public record CuboidShape(Vector3fc size, AAFBB box) implements Shape {
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

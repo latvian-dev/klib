@@ -4,14 +4,13 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public record BlockIdFilter(Block block) implements BlockFilter {
-	public static final DynamicType<RegistryFriendlyByteBuf, BlockFilter> TYPE = DynamicType.create(
+	public static final DynamicType<BlockFilter> TYPE = DynamicType.create(
 		"block",
 		"block",
 		BuiltInRegistries.BLOCK.byNameCodec(),
@@ -21,7 +20,7 @@ public record BlockIdFilter(Block block) implements BlockFilter {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BlockFilter> type() {
+	public DynamicType<BlockFilter> type() {
 		return TYPE;
 	}
 

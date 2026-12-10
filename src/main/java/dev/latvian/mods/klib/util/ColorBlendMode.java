@@ -18,7 +18,7 @@ public enum ColorBlendMode implements StringRepresentable {
 	public static final ColorBlendMode[] VALUES = values();
 	public static final Codec<ColorBlendMode> CODEC = KLibCodecs.anyEnum(VALUES);
 	public static final StreamCodec<ByteBuf, ColorBlendMode> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
-	public static final DataType<ColorBlendMode> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<ColorBlendMode> DATA_TYPE = DataType.of("color_blend_mode", CODEC, STREAM_CODEC);
 
 	private final String name;
 	public final String displayName;

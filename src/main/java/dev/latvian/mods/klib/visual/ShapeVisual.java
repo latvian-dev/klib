@@ -10,10 +10,9 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.shape.PositionedColoredShape;
 import net.minecraft.core.Vec3i;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record ShapeVisual(PositionedColoredShape shape, Ref<Gradient> outerLines, Ref<KNumber> progress) implements Visual {
-	public static final DynamicType<RegistryFriendlyByteBuf, Visual> TYPE = DynamicType.create(
+	public static final DynamicType<Visual> TYPE = DynamicType.create(
 		"shape",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			PositionedColoredShape.MAP_CODEC.forGetter(ShapeVisual::shape),
@@ -29,7 +28,7 @@ public record ShapeVisual(PositionedColoredShape shape, Ref<Gradient> outerLines
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Visual> type() {
+	public DynamicType<Visual> type() {
 		return TYPE;
 	}
 

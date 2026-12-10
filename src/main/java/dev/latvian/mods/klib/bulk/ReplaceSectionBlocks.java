@@ -8,13 +8,12 @@ import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
 public record ReplaceSectionBlocks(SectionPos pos, List<BlockPalette> palettes) implements BulkLevelModification {
-	public static final DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> TYPE = DynamicType.create(
+	public static final DynamicType<BulkLevelModification> TYPE = DynamicType.create(
 		"section_blocks",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			MCCodecs.SECTION_POS.fieldOf("pos").forGetter(ReplaceSectionBlocks::pos),
@@ -28,7 +27,7 @@ public record ReplaceSectionBlocks(SectionPos pos, List<BlockPalette> palettes) 
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> type() {
+	public DynamicType<BulkLevelModification> type() {
 		return TYPE;
 	}
 

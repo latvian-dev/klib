@@ -89,7 +89,7 @@ public interface Checksum {
 		}
 	};
 
-	DataType<Checksum> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	DataType<Checksum> DATA_TYPE = DataType.of("checksum", CODEC, STREAM_CODEC);
 
 	ChecksumType<?> type();
 

@@ -8,14 +8,13 @@ import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public record ReplaceSphereBlocks(BlockPos start, BlockPos end, Vec3 center, double radius, BlockState state) implements BulkLevelModification {
-	public static final DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> TYPE = DynamicType.create(
+	public static final DynamicType<BulkLevelModification> TYPE = DynamicType.create(
 		"sphere_blocks",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			BlockPos.CODEC.fieldOf("start").forGetter(ReplaceSphereBlocks::start),
@@ -35,7 +34,7 @@ public record ReplaceSphereBlocks(BlockPos start, BlockPos end, Vec3 center, dou
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, BulkLevelModification> type() {
+	public DynamicType<BulkLevelModification> type() {
 		return TYPE;
 	}
 

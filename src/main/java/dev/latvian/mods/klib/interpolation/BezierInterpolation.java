@@ -6,12 +6,11 @@ import dev.latvian.mods.klib.codec.JOMLCodecs;
 import dev.latvian.mods.klib.codec.JOMLStreamCodecs;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import org.joml.Vector2fc;
 import org.jspecify.annotations.NonNull;
 
 public record BezierInterpolation(Vector2fc a, Vector2fc b) implements Interpolation {
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"bezier",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			JOMLCodecs.VEC2C.fieldOf("a").forGetter(BezierInterpolation::a),
@@ -25,7 +24,7 @@ public record BezierInterpolation(Vector2fc a, Vector2fc b) implements Interpola
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

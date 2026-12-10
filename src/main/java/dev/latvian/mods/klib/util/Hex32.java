@@ -56,8 +56,8 @@ public record Hex32(int raw) {
 	public static final Codec<Hex32> CODEC = KLibCodecs.or(STRING_CODEC, INT_CODEC);
 	public static final Codec<Hex32> LENIENT_CODEC = KLibCodecs.or(LENIENT_STRING_CODEC, INT_CODEC);
 	public static final StreamCodec<ByteBuf, Hex32> STREAM_CODEC = ByteBufCodecs.INT.map(Hex32::of, Hex32::raw);
-	public static final DataType<Hex32> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
-	public static final DataType<Hex32> LENIENT_DATA_TYPE = DataType.of(LENIENT_CODEC, STREAM_CODEC);
+	public static final DataType<Hex32> DATA_TYPE = DataType.of("hex32", CODEC, STREAM_CODEC);
+	public static final DataType<Hex32> LENIENT_DATA_TYPE = DataType.of("lenient_hex32", LENIENT_CODEC, STREAM_CODEC);
 
 	public static Hex32 crc32(Path file, @Nullable LongConsumer callback) throws IOException {
 		var crc32 = new CRC32();

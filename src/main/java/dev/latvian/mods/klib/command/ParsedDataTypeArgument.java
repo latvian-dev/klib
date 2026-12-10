@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.serialization.DynamicOps;
 import dev.latvian.mods.klib.data.DataType;
-import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.nbt.NbtOps;
@@ -16,13 +15,13 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
-public record ParsedDataTypeArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> parser, Ref<DataType<?>> dataType) implements ArgumentType<T> {
+public record ParsedDataTypeArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> parser, DataType<T> dataType) implements ArgumentType<T> {
 	private static final DynamicCommandExceptionType ERROR_PARSING = new DynamicCommandExceptionType(arg -> Component.literal(String.valueOf(arg)));
 
 	@Override
 	public T parse(StringReader reader) throws CommandSyntaxException {
 		var tag = parser.parseAsArgument(reader);
-		var decoded = dataType.value().codec().parse(ops, tag);
+		var decoded = dataType.codec().parse(ops, tag);
 
 		try {
 			//noinspection unchecked
@@ -35,15 +34,15 @@ public record ParsedDataTypeArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> pars
 	public static class Info<T> implements ArgumentTypeInfo<ParsedDataTypeArgument<T>, Info.ArgumentTemplate<T>> {
 		@Override
 		public void serializeToNetwork(ArgumentTemplate<T> template, FriendlyByteBuf buf) {
-			DataType.REGISTRY.streamCodec().encode(buf, template.dataType);
+			DataType.STREAM_CODEC.encode(buf, template.dataType);
 		}
 
 		@Override
 		public ArgumentTemplate<T> deserializeFromNetwork(FriendlyByteBuf buf) {
-			var key = DataType.REGISTRY.streamCodec().decode(buf);
+			var key = DataType.STREAM_CODEC.decode(buf);
 
 			try {
-				return new ArgumentTemplate<>(this, key);
+				return new ArgumentTemplate(this, key);
 			} catch (NullPointerException _) {
 				return null;
 			}
@@ -59,7 +58,7 @@ public record ParsedDataTypeArgument<T>(DynamicOps<Tag> ops, TagParser<Tag> pars
 			return new ArgumentTemplate<>(this, argument.dataType);
 		}
 
-		public record ArgumentTemplate<T>(Info<T> info, Ref<DataType<?>> dataType) implements Template<ParsedDataTypeArgument<T>> {
+		public record ArgumentTemplate<T>(Info<T> info, DataType<T> dataType) implements Template<ParsedDataTypeArgument<T>> {
 			@Override
 			public ParsedDataTypeArgument<T> instantiate(CommandBuildContext ctx) {
 				var ops = ctx.createSerializationContext(NbtOps.INSTANCE);

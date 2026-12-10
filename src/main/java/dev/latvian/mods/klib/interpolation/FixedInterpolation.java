@@ -3,7 +3,6 @@ package dev.latvian.mods.klib.interpolation;
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.jspecify.annotations.NonNull;
 
@@ -24,7 +23,7 @@ public record FixedInterpolation(float value) implements Interpolation, PrefersD
 		}
 	}
 
-	public static final DynamicType<ByteBuf, Interpolation> TYPE = DynamicType.create(
+	public static final DynamicType<Interpolation> TYPE = DynamicType.create(
 		"fixed",
 		"value",
 		Codec.FLOAT,
@@ -34,7 +33,7 @@ public record FixedInterpolation(float value) implements Interpolation, PrefersD
 	);
 
 	@Override
-	public DynamicType<ByteBuf, Interpolation> type() {
+	public DynamicType<Interpolation> type() {
 		return TYPE;
 	}
 

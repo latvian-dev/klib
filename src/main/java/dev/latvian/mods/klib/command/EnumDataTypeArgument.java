@@ -9,7 +9,6 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.latvian.mods.klib.data.DataType;
-import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
@@ -21,46 +20,44 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-public record EnumDataTypeArgument<T>(Ref<DataType<?>> dataType) implements ArgumentType<T> {
+public record EnumDataTypeArgument<T>(DataType<T> dataType) implements ArgumentType<T> {
 	private static final Dynamic2CommandExceptionType INVALID_ENUM = new Dynamic2CommandExceptionType((found, constants) -> Component.translatable("commands.neoforge.arguments.enum.invalid", constants, found));
 
 	@Override
 	public T parse(StringReader reader) throws CommandSyntaxException {
-		var dataTypeValue = dataType.value();
 		var name = reader.readUnquotedString();
 
-		for (var entry : dataTypeValue.enumValues()) {
+		for (var entry : dataType.enumValues()) {
 			if (entry.getKey().equalsIgnoreCase(name)) {
-				//noinspection unchecked
-				return (T) entry.getValue();
+				return entry.getValue();
 			}
 		}
 
-		throw INVALID_ENUM.createWithContext(reader, name, dataTypeValue.enumValues().stream().map(Map.Entry::getKey).collect(Collectors.joining(", ", "[", "]")));
+		throw INVALID_ENUM.createWithContext(reader, name, dataType.enumValues().stream().map(Map.Entry::getKey).collect(Collectors.joining(", ", "[", "]")));
 	}
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(dataType.value().enumValues().stream().map(Map.Entry::getKey), builder);
+		return SharedSuggestionProvider.suggest(dataType.enumValues().stream().map(Map.Entry::getKey), builder);
 	}
 
 	@Override
 	public Collection<String> getExamples() {
-		return dataType.value().enumValues().stream().map(Map.Entry::getKey).toList();
+		return dataType.enumValues().stream().map(Map.Entry::getKey).toList();
 	}
 
 	public static class Info<T> implements ArgumentTypeInfo<EnumDataTypeArgument<T>, Info.ArgumentTemplate<T>> {
 		@Override
 		public void serializeToNetwork(ArgumentTemplate<T> template, FriendlyByteBuf buf) {
-			DataType.REGISTRY.streamCodec().encode(buf, template.dataType);
+			DataType.STREAM_CODEC.encode(buf, template.dataType);
 		}
 
 		@Override
 		public ArgumentTemplate<T> deserializeFromNetwork(FriendlyByteBuf buf) {
-			var ref = DataType.REGISTRY.streamCodec().decode(buf);
+			var type = DataType.STREAM_CODEC.decode(buf);
 
 			try {
-				return new ArgumentTemplate(this, ref);
+				return new ArgumentTemplate(this, type);
 			} catch (NullPointerException _) {
 				return null;
 			}
@@ -76,7 +73,7 @@ public record EnumDataTypeArgument<T>(Ref<DataType<?>> dataType) implements Argu
 			return new ArgumentTemplate<>(this, argument.dataType);
 		}
 
-		public record ArgumentTemplate<T>(Info<T> info, Ref<DataType<?>> dataType) implements Template<EnumDataTypeArgument<T>> {
+		public record ArgumentTemplate<T>(Info<T> info, DataType<T> dataType) implements Template<EnumDataTypeArgument<T>> {
 			@Override
 			public EnumDataTypeArgument<T> instantiate(CommandBuildContext ctx) {
 				return new EnumDataTypeArgument<>(dataType);

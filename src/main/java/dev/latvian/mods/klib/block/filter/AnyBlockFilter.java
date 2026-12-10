@@ -2,7 +2,6 @@ package dev.latvian.mods.klib.block.filter;
 
 import dev.latvian.mods.klib.registry.UnitType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -11,7 +10,7 @@ public enum AnyBlockFilter implements BlockFilter {
 	INSTANCE;
 
 	@Override
-	public UnitType<RegistryFriendlyByteBuf, BlockFilter> type() {
+	public UnitType<BlockFilter> type() {
 		return BlockFilter.ANY;
 	}
 

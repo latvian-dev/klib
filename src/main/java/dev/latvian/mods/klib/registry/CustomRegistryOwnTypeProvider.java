@@ -1,18 +1,17 @@
 package dev.latvian.mods.klib.registry;
 
-import io.netty.buffer.ByteBuf;
 import org.jspecify.annotations.Nullable;
 
-public interface CustomRegistryOwnTypeProvider<B extends ByteBuf, T> extends DynamicTypePropertyProvider {
+public interface CustomRegistryOwnTypeProvider<T> extends DynamicTypePropertyProvider {
 	@Nullable
-	default CustomRegistryType<B, T> type() {
+	default CustomRegistryType<T> type() {
 		return null;
 	}
 
 	@Override
 	@Nullable
 	default <P> P getDynamicTypeProperty(int property, Class<P> type) {
-		if (type() instanceof DynamicType<?, ?> dynamicType) {
+		if (type() instanceof DynamicType<?> dynamicType) {
 			return dynamicType.getDynamicTypeProperty(property, type);
 		}
 

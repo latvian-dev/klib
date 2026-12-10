@@ -2,7 +2,6 @@ package dev.latvian.mods.klib.entity.filter;
 
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +9,7 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public record PlayerProfileEntityFilter(NameAndId profile) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"player_profile",
 		"profile",
 		NameAndId.CODEC,
@@ -20,7 +19,7 @@ public record PlayerProfileEntityFilter(NameAndId profile) implements EntityFilt
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

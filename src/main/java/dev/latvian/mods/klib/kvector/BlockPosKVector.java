@@ -4,12 +4,11 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.PrefersDirectCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
 public record BlockPosKVector(BlockPos pos) implements KVector, PrefersDirectCodec {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"block",
 		"pos",
 		BlockPos.CODEC,
@@ -19,7 +18,7 @@ public record BlockPosKVector(BlockPos pos) implements KVector, PrefersDirectCod
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

@@ -7,12 +7,11 @@ import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.EasingType;
 import org.jspecify.annotations.Nullable;
 
 public record InterpolatedKNumber(Ref<KNumber> progress, EasingType ease, Ref<KNumber> from, Ref<KNumber> to) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"interpolated",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("progress", KNumber.PROGRESS).forGetter(InterpolatedKNumber::progress),
@@ -30,7 +29,7 @@ public record InterpolatedKNumber(Ref<KNumber> progress, EasingType ease, Ref<KN
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

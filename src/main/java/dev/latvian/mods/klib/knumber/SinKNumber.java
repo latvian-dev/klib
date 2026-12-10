@@ -2,11 +2,10 @@ package dev.latvian.mods.klib.knumber;
 
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 
 public record SinKNumber(Ref<KNumber> angle) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"sin",
 		"angle",
 		KNumber.CODEC,
@@ -16,7 +15,7 @@ public record SinKNumber(Ref<KNumber> angle) implements KNumber {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 

@@ -75,7 +75,7 @@ public record CubeTexturePatch(
 		CubeTexturePatch::of
 	);
 
-	public static final DataType<CubeTexturePatch> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<CubeTexturePatch> DATA_TYPE = DataType.of("cube_texture_patch", CODEC, STREAM_CODEC);
 
 	public CubeTextureMap toMap() {
 		return CubeTextureMap.EMPTY.merge(this);

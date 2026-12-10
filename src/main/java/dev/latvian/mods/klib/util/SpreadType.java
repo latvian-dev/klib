@@ -14,7 +14,7 @@ public enum SpreadType {
 	LINE;
 
 	public static final SpreadType[] VALUES = values();
-	public static final DataType<SpreadType> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<SpreadType> DATA_TYPE = DataType.of("spread_type", VALUES);
 
 	private static Vector2f rotate(Vector2f vec, float rotationDeg) {
 		float rad = rotationDeg * Mth.DEG_TO_RAD;

@@ -8,12 +8,11 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 public record TransformedShape(Ref<Shape> shape, ComputedTransformation transformation, AAFBB box) implements Shape {
-	public static final DynamicType<ByteBuf, Shape> TYPE = DynamicType.create(
+	public static final DynamicType<Shape> TYPE = DynamicType.create(
 		"transformed",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Shape.CODEC.fieldOf("shape").forGetter(TransformedShape::shape),
@@ -31,7 +30,7 @@ public record TransformedShape(Ref<Shape> shape, ComputedTransformation transfor
 	}
 
 	@Override
-	public DynamicType<ByteBuf, Shape> type() {
+	public DynamicType<Shape> type() {
 		return TYPE;
 	}
 

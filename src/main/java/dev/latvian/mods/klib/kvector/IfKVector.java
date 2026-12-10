@@ -8,7 +8,6 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Comparison;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -22,18 +21,18 @@ public record IfKVector(
 	Optional<Ref<KVector>> thenValue,
 	Optional<Ref<KVector>> elseValue
 ) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"if",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.fieldOf("if").forGetter(IfKVector::ifValue),
-			Comparison.DATA_TYPE.codec().optionalFieldOf("comparison", Comparison.NOT_EQUALS).forGetter(IfKVector::comparison),
+			Comparison.CODEC.optionalFieldOf("comparison", Comparison.NOT_EQUALS).forGetter(IfKVector::comparison),
 			KNumber.CODEC.optionalFieldOf("value", KNumber.ZERO).forGetter(IfKVector::testValue),
 			KVector.CODEC.optionalFieldOf("then").forGetter(IfKVector::thenValue),
 			KVector.CODEC.optionalFieldOf("else").forGetter(IfKVector::elseValue)
 		).apply(instance, IfKVector::new)),
 		CompositeStreamCodec.of(
 			KNumber.STREAM_CODEC, IfKVector::ifValue,
-			Comparison.DATA_TYPE.streamCodec(), IfKVector::comparison,
+			Comparison.STREAM_CODEC, IfKVector::comparison,
 			KLibStreamCodecs.optional(KNumber.STREAM_CODEC, KNumber.ZERO), IfKVector::testValue,
 			ByteBufCodecs.optional(KVector.STREAM_CODEC), IfKVector::thenValue,
 			ByteBufCodecs.optional(KVector.STREAM_CODEC), IfKVector::elseValue,
@@ -42,7 +41,7 @@ public record IfKVector(
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

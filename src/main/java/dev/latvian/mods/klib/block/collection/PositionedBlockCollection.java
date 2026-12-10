@@ -4,13 +4,12 @@ import dev.latvian.mods.klib.block.PositionedBlock;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.CustomRegistryType;
 import dev.latvian.mods.klib.registry.DynamicType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.util.RandomSource;
 
 import java.util.List;
 
 public record PositionedBlockCollection(List<PositionedBlock> blocks) implements BlockCollection {
-	public static final DynamicType<ByteBuf, BlockCollection> TYPE = DynamicType.create(
+	public static final DynamicType<BlockCollection> TYPE = DynamicType.create(
 		"blocks",
 		"blocks",
 		PositionedBlock.CODEC.listOf(),
@@ -25,7 +24,7 @@ public record PositionedBlockCollection(List<PositionedBlock> blocks) implements
 	}
 
 	@Override
-	public CustomRegistryType<ByteBuf, BlockCollection> type() {
+	public CustomRegistryType<BlockCollection> type() {
 		return TYPE;
 	}
 

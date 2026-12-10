@@ -2,11 +2,10 @@ package dev.latvian.mods.klib.entity.filter;
 
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 
 public record EntityNotFilter(Ref<EntityFilter> filter) implements EntityFilter {
-	public static DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"not",
 		"filter",
 		EntityFilter.CODEC,
@@ -16,7 +15,7 @@ public record EntityNotFilter(Ref<EntityFilter> filter) implements EntityFilter 
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

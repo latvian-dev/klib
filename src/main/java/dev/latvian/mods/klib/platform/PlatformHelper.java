@@ -6,8 +6,8 @@ import dev.latvian.mods.klib.block.BlockStatePalette;
 import dev.latvian.mods.klib.block.collection.BlockCollection;
 import dev.latvian.mods.klib.block.filter.BlockFilter;
 import dev.latvian.mods.klib.bulk.BulkLevelModification;
-import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.data.DataTypeCommandInfoRegistry;
+import dev.latvian.mods.klib.data.DataTypeRegistry;
 import dev.latvian.mods.klib.data.DataTypes;
 import dev.latvian.mods.klib.data.JOMLDataTypes;
 import dev.latvian.mods.klib.entity.filter.EntityFilter;
@@ -201,25 +201,25 @@ public class PlatformHelper {
 			Vec2.ZERO,
 			(ServerLevel) level,
 			LevelBasedPermissionSet.OWNER,
-			Component.literal("Rcon"),
+			Component.literal("Server"),
 			level.getServer()
 		);
 	}
 
-	public void collectCustomRegistries(CustomRegistryCollector registry) {
-		KLib.builtInRegistries(registry);
-	}
-
-	public void collectDataTypes(CustomRegistryTypeCollector<ByteBuf, DataType<?>> registry) {
+	public void collectDataTypes(DataTypeRegistry registry) {
 		for (var reg : CustomRegistry.ALL.values()) {
-			registry.register("custom_registry/" + reg.registryId(), reg.dataType());
+			registry.register(reg.dataType());
 		}
 
 		DataTypes.register(registry);
 		JOMLDataTypes.register(registry);
 	}
 
-	private static <T> void register(DataTypeCommandInfoRegistry registry, CustomRegistry<?, T> customRegistry) {
+	public void collectCustomRegistries(CustomRegistryCollector registry) {
+		KLib.builtInRegistries(registry);
+	}
+
+	private static <T> void register(DataTypeCommandInfoRegistry registry, CustomRegistry<T> customRegistry) {
 		registry.register(customRegistry.dataType(), customRegistry::createArgument, null);
 	}
 
@@ -231,59 +231,59 @@ public class PlatformHelper {
 		DataTypes.registerCommandInfos(registry);
 	}
 
-	public void collectInterpolationTypes(CustomRegistryTypeCollector<ByteBuf, Interpolation> registry) {
+	public void collectInterpolationTypes(CustomRegistryTypeCollector<Interpolation> registry) {
 		Interpolation.builtInTypes(registry);
 	}
 
-	public void collectShapeTypes(CustomRegistryTypeCollector<ByteBuf, Shape> registry) {
+	public void collectShapeTypes(CustomRegistryTypeCollector<Shape> registry) {
 		Shape.builtInTypes(registry);
 	}
 
-	public void collectGradientTypes(CustomRegistryTypeCollector<ByteBuf, Gradient> registry) {
+	public void collectGradientTypes(CustomRegistryTypeCollector<Gradient> registry) {
 		Gradient.builtInTypes(registry);
 	}
 
-	public void collectBlockStatePaletteTypes(CustomRegistryTypeCollector<ByteBuf, BlockStatePalette> registry) {
+	public void collectBlockStatePaletteTypes(CustomRegistryTypeCollector<BlockStatePalette> registry) {
 		BlockStatePalette.builtInTypes(registry);
 	}
 
-	public void collectBlockCollectionTypes(CustomRegistryTypeCollector<ByteBuf, BlockCollection> registry) {
+	public void collectBlockCollectionTypes(CustomRegistryTypeCollector<BlockCollection> registry) {
 		BlockCollection.builtInTypes(registry);
 	}
 
-	public void collectBlockFilterTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BlockFilter> registry) {
+	public void collectBlockFilterTypes(CustomRegistryTypeCollector<BlockFilter> registry) {
 		BlockFilter.builtInTypes(registry);
 	}
 
-	public void collectEntityFilterTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityFilter> registry) {
+	public void collectEntityFilterTypes(CustomRegistryTypeCollector<EntityFilter> registry) {
 		EntityFilter.builtInTypes(registry);
 	}
 
-	public void collectEntityNumberTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityNumber> registry) {
+	public void collectEntityNumberTypes(CustomRegistryTypeCollector<EntityNumber> registry) {
 		EntityNumber.builtInTypes(registry);
 	}
 
-	public void collectKNumberTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KNumber> registry) {
+	public void collectKNumberTypes(CustomRegistryTypeCollector<KNumber> registry) {
 		KNumber.builtInTypes(registry);
 	}
 
-	public void collectKVectorTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KVector> registry) {
+	public void collectKVectorTypes(CustomRegistryTypeCollector<KVector> registry) {
 		KVector.builtInTypes(registry);
 	}
 
-	public void collectIconTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, Icon> registry) {
+	public void collectIconTypes(CustomRegistryTypeCollector<Icon> registry) {
 		Icon.builtInTypes(registry);
 	}
 
-	public void collectBulkLevelModificationTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, BulkLevelModification> registry) {
+	public void collectBulkLevelModificationTypes(CustomRegistryTypeCollector<BulkLevelModification> registry) {
 		BulkLevelModification.builtInTypes(registry);
 	}
 
-	public void collectVisualTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, Visual> registry) {
+	public void collectVisualTypes(CustomRegistryTypeCollector<Visual> registry) {
 		Visual.builtInTypes(registry);
 	}
 
-	public void collectVolumeTypes(CustomRegistryTypeCollector<ByteBuf, Volume> registry) {
+	public void collectVolumeTypes(CustomRegistryTypeCollector<Volume> registry) {
 		Volume.builtInTypes(registry);
 	}
 }

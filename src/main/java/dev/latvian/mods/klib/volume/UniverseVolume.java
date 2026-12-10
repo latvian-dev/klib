@@ -6,7 +6,6 @@ import dev.latvian.mods.klib.math.HitBuilder;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
@@ -22,7 +21,7 @@ public enum UniverseVolume implements Volume {
 	INSTANCE;
 
 	@Override
-	public UnitType<ByteBuf, Volume> type() {
+	public UnitType<Volume> type() {
 		return UNIVERSE;
 	}
 

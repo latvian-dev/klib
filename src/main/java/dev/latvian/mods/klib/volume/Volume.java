@@ -22,11 +22,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public interface Volume extends VolumeLike, CustomRegistryValue<ByteBuf, Volume> {
-	UnitType<ByteBuf, Volume> EMPTY = UnitType.create("empty", EmptyVolume.INSTANCE);
-	UnitType<ByteBuf, Volume> UNIVERSE = UnitType.create("universe", UniverseVolume.INSTANCE);
+public interface Volume extends VolumeLike, CustomRegistryValue<Volume> {
+	UnitType<Volume> EMPTY = UnitType.create("empty", EmptyVolume.INSTANCE);
+	UnitType<Volume> UNIVERSE = UnitType.create("universe", UniverseVolume.INSTANCE);
 
-	CustomRegistry<ByteBuf, Volume> REGISTRY = CustomRegistry.<ByteBuf, Volume>builder("volume")
+	CustomRegistry<Volume> REGISTRY = CustomRegistry.<Volume>builder("volume")
 		.customCodec(AAIBB.CODEC.flatComapMap(BlockVolume::of, shape -> {
 			if (shape instanceof BlockVolume b) {
 				return DataResult.success(b.intBox());
@@ -41,7 +41,7 @@ public interface Volume extends VolumeLike, CustomRegistryValue<ByteBuf, Volume>
 	StreamCodec<ByteBuf, Ref<Volume>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Volume>> DATA_TYPE = REGISTRY.dataType();
 
-	static void builtInTypes(CustomRegistryTypeCollector<ByteBuf, Volume> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<Volume> registry) {
 		registry.register(UNIVERSE);
 		registry.register(JoinedVolume.TYPE);
 		registry.register(BlockVolume.TYPE);
@@ -51,7 +51,7 @@ public interface Volume extends VolumeLike, CustomRegistryValue<ByteBuf, Volume>
 	}
 
 	@Override
-	default CustomRegistry<ByteBuf, Volume> getRegistry() {
+	default CustomRegistry<Volume> getRegistry() {
 		return REGISTRY;
 	}
 
