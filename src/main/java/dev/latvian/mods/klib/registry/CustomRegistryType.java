@@ -1,18 +1,21 @@
 package dev.latvian.mods.klib.registry;
 
 import com.mojang.serialization.MapCodec;
+import dev.latvian.mods.klib.util.CodeOrigin;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
 public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements WithKey, CustomRegistryOwnTypeProvider<B, V> permits UnitType, DynamicType {
 	protected final String key;
+	protected final CodeOrigin origin;
 	protected MapCodec<V> mapCodec;
 	protected StreamCodec<? super B, V> streamCodec;
 	protected int version;
 
-	CustomRegistryType(String key) {
+	CustomRegistryType(String key, CodeOrigin origin) {
 		this.key = key;
+		this.origin = origin;
 		this.version = 1;
 	}
 
@@ -29,6 +32,10 @@ public abstract sealed class CustomRegistryType<B extends ByteBuf, V> implements
 	@Override
 	public String optionalKey() {
 		return key;
+	}
+
+	public CodeOrigin origin() {
+		return origin;
 	}
 
 	public MapCodec<V> mapCodec() {

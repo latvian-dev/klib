@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.codec.OptionalDefaultStreamCodec;
 import dev.latvian.mods.klib.util.Cast;
+import dev.latvian.mods.klib.util.CodeOrigin;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -15,20 +16,27 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 public final class DynamicType<B extends ByteBuf, V> extends CustomRegistryType<B, V> {
+	private static <B extends ByteBuf, V, D extends V> DynamicType<B, V> create(String id, MapCodec<D> mapCodec, StreamCodec<? super B, D> streamCodec, CodeOrigin origin) {
+		return new DynamicType<>(id.intern(), Cast.to(mapCodec), Cast.to(streamCodec), origin);
+	}
+
 	public static <B extends ByteBuf, V, D extends V> DynamicType<B, V> create(String id, MapCodec<D> mapCodec, StreamCodec<? super B, D> streamCodec) {
-		return new DynamicType<>(id.intern(), Cast.to(mapCodec), Cast.to(streamCodec));
+		var origin = CodeOrigin.capture();
+		return create(id.intern(), mapCodec, streamCodec, origin);
 	}
 
 	public static <B extends ByteBuf, V, D extends V, T> DynamicType<B, V> create(String id, String fieldName, Codec<T> codec, StreamCodec<? super B, T> streamCodec, Function<T, D> factory, Function<D, T> getter) {
+		var origin = CodeOrigin.capture();
 		MapCodec<D> dCodec = RecordCodecBuilder.mapCodec(instance -> instance.group(codec.fieldOf(fieldName).forGetter(getter)).apply(instance, factory));
 		StreamCodec<? super B, D> dStreamCodec = streamCodec.map(factory, getter);
-		return create(id, dCodec, dStreamCodec);
+		return create(id, dCodec, dStreamCodec, origin);
 	}
 
 	public static <B extends ByteBuf, V, D extends V, T> DynamicType<B, V> create(String id, String fieldName, Codec<T> codec, StreamCodec<? super B, T> streamCodec, Function<T, D> factory, Function<D, T> getter, T defaultValue) {
+		var origin = CodeOrigin.capture();
 		MapCodec<D> dCodec = RecordCodecBuilder.mapCodec(instance -> instance.group(codec.optionalFieldOf(fieldName, defaultValue).forGetter(getter)).apply(instance, factory));
 		StreamCodec<? super B, D> dStreamCodec = new OptionalDefaultStreamCodec<>(streamCodec, defaultValue).map(factory, getter);
-		return create(id, dCodec, dStreamCodec);
+		return create(id, dCodec, dStreamCodec, origin);
 	}
 
 	private static final AtomicInteger PROPERTY_ID_FACTORY = new AtomicInteger(0);
@@ -50,8 +58,8 @@ public final class DynamicType<B extends ByteBuf, V> extends CustomRegistryType<
 
 	private Int2ObjectMap<Object> properties;
 
-	private DynamicType(String key, MapCodec<V> mapCodec, StreamCodec<? super B, V> streamCodec) {
-		super(key);
+	private DynamicType(String key, MapCodec<V> mapCodec, StreamCodec<? super B, V> streamCodec, CodeOrigin origin) {
+		super(key, origin);
 		this.mapCodec = mapCodec;
 		this.streamCodec = streamCodec;
 	}

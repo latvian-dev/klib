@@ -2,25 +2,39 @@ package dev.latvian.mods.klib.registry;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import dev.latvian.mods.klib.util.CodeOrigin;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.util.function.Function;
 
 public final class UnitType<B extends ByteBuf, V> extends CustomRegistryType<B, V> implements Ref<V>, CustomRegistryOwnTypeProvider<B, V> {
+	public record UnitInstance<B extends ByteBuf, V>(V value) implements Function<UnitType<B, V>, V> {
+		@Override
+		public V apply(UnitType<B, V> type) {
+			return value;
+		}
+	}
+
+	static <B extends ByteBuf, V> UnitType<B, V> create(String id, Function<UnitType<B, V>, V> instance, CodeOrigin origin) {
+		return new UnitType<>(id.intern(), instance, origin);
+	}
+
 	public static <B extends ByteBuf, V> UnitType<B, V> create(String id, Function<UnitType<B, V>, V> instance) {
-		return new UnitType<>(id.intern(), instance);
+		var origin = CodeOrigin.capture();
+		return create(id, instance, origin);
 	}
 
 	public static <B extends ByteBuf, V> UnitType<B, V> create(String id, V instance) {
-		return new UnitType<>(id.intern(), _ -> instance);
+		var origin = CodeOrigin.capture();
+		return create(id, new UnitInstance<>(instance), origin);
 	}
 
 	private final V instance;
 	private final DataResult<String> unitKeyResult;
 
-	private UnitType(String key, Function<UnitType<B, V>, V> factory) {
-		super(key);
+	private UnitType(String key, Function<UnitType<B, V>, V> factory, CodeOrigin origin) {
+		super(key, origin);
 		this.instance = factory.apply(this);
 		this.mapCodec = MapCodec.unit(instance);
 		this.streamCodec = StreamCodec.unit(instance);

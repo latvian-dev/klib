@@ -19,6 +19,7 @@ import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.util.Cast;
+import dev.latvian.mods.klib.util.CodeOrigin;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
@@ -64,8 +65,13 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		callback.accept(list::add);
 
 		for (var entry : list) {
-			ALL0.put(entry.registry().registryId, entry.registry());
-			DATA_TYPE_TO_REGISTRY0.put(entry.registry().dataType, entry.registry());
+			var dup = ALL0.put(entry.registry().registryId(), entry.registry());
+
+			if (dup != null) {
+				throw new IllegalStateException("Duplicate registry type '" + entry.registry().registryId() + "' found: " + entry.registry().origin() + " and " + dup.origin());
+			}
+
+			DATA_TYPE_TO_REGISTRY0.put(entry.registry().dataType(), entry.registry());
 		}
 
 		for (var entry : list) {
@@ -116,12 +122,14 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	public static class Builder<B extends ByteBuf, T> {
 		private final String registryId;
+		private final CodeOrigin origin;
 		private CustomRegistryTypeProvider<B, T> typeProvider = null;
 		private UnaryOperator<Codec<T>> directCodecFactory = UnaryOperator.identity();
 		private CustomRegistryType<B, T> defaultType = null;
 
-		private Builder(String registryId) {
+		private Builder(String registryId, CodeOrigin origin) {
 			this.registryId = registryId;
+			this.origin = origin;
 		}
 
 		public Builder<B, T> type(CustomRegistryTypeProvider<B, T> typeProvider) {
@@ -146,6 +154,7 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		public CustomRegistry<B, T> build() {
 			return new CustomRegistry<>(
 				registryId,
+				origin,
 				typeProvider,
 				directCodecFactory,
 				defaultType
@@ -153,28 +162,37 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public static <B extends ByteBuf, T> Builder<B, T> builder(String registryId) {
+	private static <B extends ByteBuf, T> Builder<B, T> builder(String registryId, CodeOrigin origin) {
 		if (registryId == null || registryId.isEmpty()) {
 			throw new NullPointerException("registryId cannot be null or empty");
 		}
 
-		return new Builder<>(registryId.intern());
+		return new Builder<>(registryId.intern(), origin);
+	}
+
+	public static <B extends ByteBuf, T> Builder<B, T> builder(String registryId) {
+		var origin = CodeOrigin.capture();
+		return builder(registryId, origin);
 	}
 
 	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId) {
-		return CustomRegistry.<B, T>builder(registryId).build();
+		var origin = CodeOrigin.capture();
+		return CustomRegistry.<B, T>builder(registryId, origin).build();
 	}
 
 	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId, CustomRegistryType<B, T> defaultType) {
-		return CustomRegistry.<B, T>builder(registryId).defaultType(defaultType).build();
+		var origin = CodeOrigin.capture();
+		return CustomRegistry.<B, T>builder(registryId, origin).defaultType(defaultType).build();
 	}
 
 	public static <B extends ByteBuf, T> CustomRegistry<B, T> create(String registryId, UnaryOperator<Codec<T>> directCodecFactory) {
-		return CustomRegistry.<B, T>builder(registryId).customCodec(directCodecFactory).build();
+		var origin = CodeOrigin.capture();
+		return CustomRegistry.<B, T>builder(registryId, origin).customCodec(directCodecFactory).build();
 	}
 
 	private boolean isBound;
 	private final String registryId;
+	private final CodeOrigin origin;
 	private final CustomRegistryTypeProvider<B, V> typeProvider;
 	private final CustomRegistryType<B, V> defaultType;
 	private final List<CustomRegistryUpdateCallback<V>> onUpdate;
@@ -201,12 +219,14 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	private CustomRegistry(
 		String registryId,
+		CodeOrigin origin,
 		@Nullable CustomRegistryTypeProvider<B, V> typeProvider,
 		UnaryOperator<Codec<V>> directCodecFactory,
 		@Nullable CustomRegistryType<B, V> defaultType
 	) {
 		this.isBound = false;
 		this.registryId = registryId;
+		this.origin = origin;
 		this.typeProvider = typeProvider;
 		this.defaultType = defaultType;
 		this.onUpdate = new ArrayList<>(0);
@@ -263,6 +283,10 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 	public String registryId() {
 		return registryId;
+	}
+
+	public CodeOrigin origin() {
+		return origin;
 	}
 
 	private DataResult<Ref<V>> resolveUnitRef(String key) {
@@ -364,8 +388,10 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 		typeList.sort(WithKey.COMPARATOR);
 
 		for (var type : typeList) {
-			if (typeMap.put(type.key(), type) != null) {
-				throw new IllegalStateException("Duplicate type key: " + registryId + ":" + type.key());
+			var dup = typeMap.put(type.key(), type);
+
+			if (dup != null) {
+				throw new IllegalStateException("Duplicate registry type '" + registryId + "' type key '" + type.key() + "' found: " + type.origin() + " and " + dup.origin());
 			}
 		}
 
@@ -383,6 +409,14 @@ public class CustomRegistry<B extends ByteBuf, V> implements Iterable<Ref<V>> {
 
 		updateValues(List.of(), RefType.SERVER);
 		isBound = true;
+
+		if (PlatformHelper.INSTANCE.isDevEnv()) {
+			KLib.LOGGER.info("Registry '" + registryId + "' from " + origin().first() + " types:");
+
+			for (var type : typeList) {
+				KLib.LOGGER.info("- '" + type.key + "' from " + type.origin().first());
+			}
+		}
 	}
 
 	public CustomRegistryMetaInfo writeMeta() {

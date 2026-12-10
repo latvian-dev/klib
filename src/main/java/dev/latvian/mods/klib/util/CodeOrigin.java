@@ -1,0 +1,93 @@
+package dev.latvian.mods.klib.util;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+public record CodeOrigin(List<Entry> entries) {
+	public record Entry(String fullLine, String file, String method, int line) {
+		public static final Entry UNKNOWN = new Entry("Unknown Source", "", "", -1);
+
+		public Entry(String file, String method) {
+			this(method + "(" + file + ")", file, method, -1);
+		}
+
+		public Entry(String file, int line) {
+			this("(" + file + ":" + line + ")", file, "", line);
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			return obj == this || obj instanceof Entry e && fullLine.equals(e.fullLine);
+		}
+
+		@Override
+		public int hashCode() {
+			return fullLine.hashCode();
+		}
+
+		@Override
+		public @NonNull String toString() {
+			return fullLine;
+		}
+
+		public boolean matches(Entry other) {
+			return file.equals(other.file) && (other.line >= 0 ? line == other.line : (!method.isEmpty() && method.equals(other.method)));
+		}
+	}
+
+	public static final CodeOrigin UNKNOWN = new CodeOrigin(List.of());
+
+	public static CodeOrigin capture(int start, int maxSize, @Nullable Predicate<Entry> stop) {
+		var list = new ArrayList<Entry>(3);
+		var stackTrace = new RuntimeException().getStackTrace();
+
+		for (int i = start + 1; i < stackTrace.length; i++) {
+			var line = stackTrace[i];
+
+			if (line != null && line.getLineNumber() >= 0 && line.getFileName() != null) {
+				var sb = new StringBuilder();
+				sb.append(line.getClassName()).append('.').append(line.getMethodName()).append('(');
+
+				if (line.isNativeMethod()) {
+					sb.append("Native Method");
+				} else {
+					sb.append(line.getFileName());
+					sb.append(':').append(line.getLineNumber());
+				}
+
+				sb.append(')');
+
+				var entry = new Entry(sb.toString(), line.getFileName(), line.getMethodName(), line.getLineNumber());
+
+				if (stop != null && stop.test(entry)) {
+					break;
+				} else {
+					list.add(entry);
+
+					if (list.size() >= maxSize) {
+						break;
+					}
+				}
+			}
+		}
+
+		return list.isEmpty() ? UNKNOWN : new CodeOrigin(List.copyOf(list));
+	}
+
+	public static CodeOrigin capture() {
+		return capture(2, 3, null);
+	}
+
+	@Override
+	public @NonNull String toString() {
+		return entries.isEmpty() ? "Unknown Origin" : entries.toString();
+	}
+
+	public Entry first() {
+		return entries.isEmpty() ? Entry.UNKNOWN : entries.getFirst();
+	}
+}

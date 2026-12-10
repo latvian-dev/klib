@@ -43,7 +43,6 @@ import dev.latvian.mods.klib.util.ColorBlendMode;
 import dev.latvian.mods.klib.util.GeometryRenderLayer;
 import dev.latvian.mods.klib.util.Hex32;
 import dev.latvian.mods.klib.util.Hex64;
-import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.util.IntOrUUID;
 import dev.latvian.mods.klib.util.ParsedEntitySelector;
 import dev.latvian.mods.klib.util.ScreenCorner;
@@ -120,6 +119,7 @@ public interface DataTypes {
 	DataType<Instant> UINT64_INSTANT = DataType.of(KLibCodecs.UINT64_INSTANT, KLibStreamCodecs.INSTANT);
 	DataType<Instant> INSTANT = DataType.of(KLibCodecs.INSTANT, KLibStreamCodecs.INSTANT);
 
+	DataType<Identifier> ID = DataType.of(dev.latvian.mods.klib.util.ID.CODEC, dev.latvian.mods.klib.util.ID.STREAM_CODEC);
 	DataType<Component> TEXT_COMPONENT = DataType.of(ComponentSerialization.CODEC, ComponentSerialization.STREAM_CODEC);
 	DataType<Mirror> MIRROR = DataType.of(Mirror.values());
 	DataType<Rotation> CARDINAL_ROTATION = DataType.of(Rotation.values());
@@ -174,7 +174,7 @@ public interface DataTypes {
 		registry.register("uint64_instant", UINT64_INSTANT);
 		registry.register("instant", INSTANT);
 
-		registry.register("id", ID.DATA_TYPE);
+		registry.register("id", ID);
 		registry.register("text_component", TEXT_COMPONENT);
 		registry.register("mirror", MIRROR);
 		registry.register("cardinal_rotation", CARDINAL_ROTATION);
@@ -265,7 +265,7 @@ public interface DataTypes {
 		registry.register(DOUBLE, () -> DoubleArgumentType.doubleArg(), DoubleArgumentType::getDouble);
 		registry.register(STRING, StringArgumentType::string, StringArgumentType::getString);
 		registry.register(UUID, UuidArgument::uuid, UuidArgument::getUuid);
-		registry.register(ID.DATA_TYPE, IdentifierArgument::id, IdentifierArgument::getId);
+		registry.register(ID, IdentifierArgument::id, IdentifierArgument::getId);
 		registry.register(TEXT_COMPONENT, ComponentArgument::textComponent, ComponentArgument::getResolvedComponent);
 
 		registry.register(ITEM_STACK, ItemArgument::item, (ctx, name) -> ItemArgument.getItem(ctx, name).createItemStack(1));

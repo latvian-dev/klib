@@ -9,7 +9,6 @@ import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.codec.KLibCodecs;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
-import dev.latvian.mods.klib.data.DataType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.IdentifierException;
 import net.minecraft.commands.CommandSourceStack;
@@ -32,7 +31,6 @@ public interface ID {
 
 	Codec<Identifier> CODEC = KLibCodecs.commonIdentifier("minecraft");
 	StreamCodec<ByteBuf, Identifier> STREAM_CODEC = KLibStreamCodecs.commonIdentifier("minecraft");
-	DataType<Identifier> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
 
 	static Identifier mc(String path) {
 		return Identifier.withDefaultNamespace(path);
