@@ -12,7 +12,7 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 
@@ -50,7 +50,7 @@ public interface Gradient extends CustomRegistryValue<Gradient> {
 		.build();
 
 	Codec<Ref<Gradient>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<Gradient>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<Gradient>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Gradient>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<Gradient> registry) {

@@ -21,12 +21,12 @@ import dev.latvian.mods.klib.registry.StringPrefixList;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
 import dev.latvian.mods.klib.util.IntOrUUID;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -80,7 +80,7 @@ public interface KVector extends CustomRegistryValue<KVector>, CommandEvaluable 
 	UnitType<KVector> TARGET = simple("target", ctx -> ctx.targetPos);
 
 	Codec<Ref<KVector>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<KVector>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<KVector>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<KVector>> DATA_TYPE = REGISTRY.dataType();
 
 	static FixedKVector of(Vec3 vec) {

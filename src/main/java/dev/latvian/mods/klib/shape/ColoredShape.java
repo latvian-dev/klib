@@ -7,7 +7,7 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.gradient.Gradient;
 import dev.latvian.mods.klib.kvector.KVector;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3dc;
@@ -21,7 +21,7 @@ public record ColoredShape(Ref<Shape> shape, Ref<Gradient> quads, Ref<Gradient> 
 
 	public static final Codec<ColoredShape> CODEC = MAP_CODEC.codec();
 
-	public static final StreamCodec<ByteBuf, ColoredShape> STREAM_CODEC = CompositeStreamCodec.of(
+	public static final StreamCodec<RegistryFriendlyByteBuf, ColoredShape> STREAM_CODEC = CompositeStreamCodec.of(
 		Shape.STREAM_CODEC, ColoredShape::shape,
 		Gradient.STREAM_CODEC, ColoredShape::quads,
 		Gradient.STREAM_CODEC, ColoredShape::lines,

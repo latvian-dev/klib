@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Queue;
 
 @Mixin(ServerConfigurationPacketListenerImpl.class)
-public class ServerConfigurationPacketListenerImplMixin {
+public abstract class ServerConfigurationPacketListenerImplMixin {
 	@Shadow
 	@Final
 	private Queue<ConfigurationTask> configurationTasks;
 
 	@Inject(method = "addOptionalTasks", at = @At("RETURN"))
-	private void vl$addOptionalTasks(CallbackInfo ci) {
+	private void klib$addOptionalTasks(CallbackInfo ci) {
 		var connection = (ServerConfigurationPacketListenerImpl) (Object) this;
 
 		for (var task : KLibBridge.configurationTasks) {

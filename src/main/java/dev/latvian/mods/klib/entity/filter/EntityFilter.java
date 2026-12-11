@@ -14,9 +14,9 @@ import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
 import dev.latvian.mods.klib.util.IntOrUUID;
 import dev.latvian.mods.klib.util.ParsedEntitySelector;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -97,7 +97,7 @@ public interface EntityFilter extends Predicate<Entity>, CustomRegistryValue<Ent
 		.build();
 
 	Codec<Ref<EntityFilter>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<EntityFilter>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<EntityFilter>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<EntityFilter>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<EntityFilter> registry) {

@@ -8,8 +8,8 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 public interface Visual extends CustomRegistryValue<Visual> {
@@ -18,7 +18,7 @@ public interface Visual extends CustomRegistryValue<Visual> {
 	CustomRegistry<Visual> REGISTRY = CustomRegistry.create("visual", EMPTY);
 
 	Codec<Ref<Visual>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<Visual>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<Visual>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Visual>> DATA_TYPE = REGISTRY.dataType();
 
 	int PROPERTY_RENDERER = CustomRegistryType.newPropertyId();

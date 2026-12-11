@@ -10,7 +10,7 @@ import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.EasingType;
 import net.minecraft.world.phys.Vec3;
@@ -35,7 +35,7 @@ public interface Interpolation extends CustomRegistryValue<Interpolation> {
 		.build();
 
 	Codec<Ref<Interpolation>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<Interpolation>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<Interpolation>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Interpolation>> DATA_TYPE = REGISTRY.dataType();
 
 	static Ref<Interpolation> linear() {

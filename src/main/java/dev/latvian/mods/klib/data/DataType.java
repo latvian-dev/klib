@@ -10,6 +10,7 @@ import dev.latvian.mods.klib.command.EnumDataTypeArgument;
 import dev.latvian.mods.klib.command.ParsedDataTypeArgument;
 import dev.latvian.mods.klib.registry.WithKey;
 import dev.latvian.mods.klib.util.Cast;
+import dev.latvian.mods.klib.util.CodeOrigin;
 import dev.latvian.mods.klib.util.NameProvider;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -37,6 +38,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public record DataType<T>(
+	CodeOrigin origin,
 	String key,
 	Codec<T> codec,
 	StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec,
@@ -50,7 +52,13 @@ public record DataType<T>(
 
 	@ApiStatus.Internal
 	public static void registerAll(Consumer<DataTypeRegistry> consumer) {
-		consumer.accept(dataType -> MAP.put(dataType.key(), dataType));
+		consumer.accept(dataType -> {
+			var dup = MAP.put(dataType.key(), dataType);
+
+			if (dup != null) {
+				throw new IllegalStateException("Duplicate DataType '" + dataType.key() + "' found: " + dataType.origin() + " and " + dup.origin());
+			}
+		});
 	}
 
 	@Nullable
@@ -63,30 +71,37 @@ public record DataType<T>(
 	}
 
 	public static <T> DataType<T> of(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues) {
-		return new DataType<>(key, codec, streamCodec, enumValues, null);
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, codec, streamCodec, enumValues, null);
 	}
 
 	public static <T> DataType<T> of(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
-		return of(key, codec, streamCodec, List.of());
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, codec, streamCodec, List.of(), null);
 	}
 
 	public static <E> DataType<E> of(String key, E[] values, @Nullable NameProvider<E> nameProvider) {
-		return of(key, KLibCodecs.anyEnum(values, nameProvider), KLibStreamCodecs.anyEnum(values), NameProvider.resolve(nameProvider).toEntryList(values));
+		var origin = CodeOrigin.capture();
+		nameProvider = NameProvider.resolve(nameProvider);
+		return new DataType<>(origin, key, KLibCodecs.anyEnum(values, nameProvider), KLibStreamCodecs.anyEnum(values), nameProvider.toEntryList(values), null);
 	}
 
 	public static <E> DataType<E> of(String key, E[] values) {
-		return of(key, values, null);
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, KLibCodecs.anyEnum(values, null), KLibStreamCodecs.anyEnum(values), NameProvider.<E>resolve(null).toEntryList(values), null);
 	}
 
 	public static <T> DataType<ResourceKey<T>> of(String key, ResourceKey<? extends Registry<T>> registry) {
-		return of(key, ResourceKey.codec(registry), KLibStreamCodecs.resourceKey(registry));
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, ResourceKey.codec(registry), KLibStreamCodecs.resourceKey(registry), List.of(), null);
 	}
 
-	public DataType(String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues, @Nullable DataType<?> componentType) {
+	public DataType(CodeOrigin origin, String key, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, List<Map.Entry<String, T>> enumValues, @Nullable DataType<?> componentType) {
 		if (!Identifier.isValidPath(key)) {
 			throw new IllegalArgumentException("Invalid DataType key '" + key + "', must only contain valid path characters");
 		}
 
+		this.origin = origin;
 		this.key = key.intern();
 		this.codec = codec;
 		this.streamCodec = streamCodec;
@@ -116,11 +131,13 @@ public record DataType<T>(
 	}
 
 	public DataType<List<T>> listOf(String key) {
-		return new DataType<>(key, codec.listOf(), KLibStreamCodecs.listOf(streamCodec), List.of(), this);
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, codec.listOf(), KLibStreamCodecs.listOf(streamCodec), List.of(), this);
 	}
 
 	public DataType<Set<T>> setOf(String key) {
-		return new DataType<>(key, KLibCodecs.setOf(codec), KLibStreamCodecs.setOf(streamCodec), List.of(), this);
+		var origin = CodeOrigin.capture();
+		return new DataType<>(origin, key, KLibCodecs.setOf(codec), KLibStreamCodecs.setOf(streamCodec), List.of(), this);
 	}
 
 	public ArgumentType<?> argument(CommandBuildContext ctx) {

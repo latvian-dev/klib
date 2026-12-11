@@ -47,7 +47,7 @@ public enum CompressionMethod {
 	),
 
 	LZ4(3, "lz4",
-		LZ4BlockInputStream::new,
+		in -> LZ4BlockInputStream.newBuilder().build(in),
 		LZ4BlockOutputStream::new
 	),
 

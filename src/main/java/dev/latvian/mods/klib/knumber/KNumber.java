@@ -12,9 +12,9 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.StringPrefixList;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
@@ -57,7 +57,7 @@ public interface KNumber extends CustomRegistryValue<KNumber>, CommandEvaluable 
 	UnitType<KNumber> CLOCK = simple("clock", ctx -> ctx.clock);
 
 	Codec<Ref<KNumber>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<KNumber>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<KNumber>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<KNumber>> DATA_TYPE = REGISTRY.dataType();
 
 	static KNumber of(double number) {

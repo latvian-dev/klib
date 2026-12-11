@@ -13,9 +13,6 @@ import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.io.CompressionMethod;
 import dev.latvian.mods.klib.io.IOUtils;
 import dev.latvian.mods.klib.net.KLibByteBuf;
-import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
-import dev.latvian.mods.klib.net.S2CPacketConsumer;
-import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.util.Cast;
@@ -33,8 +30,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -79,21 +74,6 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public static void syncAll(Player player, S2CPacketConsumer callback) {
-		var registryAccess = player.registryAccess();
-		var platformType = PlatformHelper.INSTANCE.getPlatform();
-
-		for (var registry : ALL.values()) {
-			callback.s2c(new SyncCustomRegistryValuesPayload(platformType, registry.writeValues(registryAccess, platformType)));
-		}
-	}
-
-	public static void syncAll(ServerPlayer player) {
-		var packets = new S2CPacketBundleBuilder();
-		syncAll(player, packets);
-		packets.send(player.connection::send);
-	}
-
 	public static void release() {
 		for (var registry : ALL.values()) {
 			registry.networkTypeMapOverride = null;
@@ -126,7 +106,6 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		private CustomRegistryTypeProvider<T> typeProvider = null;
 		private UnaryOperator<Codec<T>> directCodecFactory = UnaryOperator.identity();
 		private CustomRegistryType<T> defaultType = null;
-		private boolean requiresRegistries = false;
 
 		private Builder(String registryId, CodeOrigin origin) {
 			this.registryId = registryId;
@@ -152,19 +131,13 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 			return this;
 		}
 
-		public Builder<T> requiresRegistries() {
-			this.requiresRegistries = true;
-			return this;
-		}
-
 		public CustomRegistry<T> build() {
 			return new CustomRegistry<>(
 				registryId,
 				origin,
 				typeProvider,
 				directCodecFactory,
-				defaultType,
-				requiresRegistries
+				defaultType
 			);
 		}
 	}
@@ -202,7 +175,6 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 	private final CodeOrigin origin;
 	private final CustomRegistryTypeProvider<V> typeProvider;
 	private final CustomRegistryType<V> defaultType;
-	private final boolean requiresRegistries;
 	private final List<CustomRegistryUpdateCallback<V>> onUpdate;
 
 	private final SequencedMap<String, RefOfKey<V>> keyRefMap;
@@ -212,7 +184,7 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 	public final Codec<CustomRegistryType<V>> typeCodec;
 	private final Codec<V> directCodec;
 	private final Codec<Ref<V>> codec;
-	private final StreamCodec<? super RegistryFriendlyByteBuf, Ref<V>> streamCodec;
+	private final StreamCodec<RegistryFriendlyByteBuf, Ref<V>> streamCodec;
 	private final DataType<Ref<V>> dataType;
 
 	private final Map<String, Ref<V>> serverValueMap;
@@ -230,15 +202,13 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		CodeOrigin origin,
 		@Nullable CustomRegistryTypeProvider<V> typeProvider,
 		UnaryOperator<Codec<V>> directCodecFactory,
-		@Nullable CustomRegistryType<V> defaultType,
-		boolean requiresRegistries
+		@Nullable CustomRegistryType<V> defaultType
 	) {
 		this.isBound = false;
 		this.registryId = registryId;
 		this.origin = origin;
 		this.typeProvider = typeProvider;
 		this.defaultType = defaultType;
-		this.requiresRegistries = requiresRegistries;
 		this.onUpdate = new ArrayList<>(0);
 
 		this.keyRefMap = new Reference2ObjectLinkedOpenHashMap<>();
@@ -278,7 +248,7 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 		this.codec = KLibCodecs.or(List.of(unitCodec, optionalDirectCodec, unresolvedValueCodec));
 		this.streamCodec = new ValueStreamCodec<>(this);
-		this.dataType = DataType.of("custom_registry/" + registryId, codec, Cast.to(streamCodec));
+		this.dataType = DataType.of("custom_registry/" + registryId, codec, streamCodec);
 
 		this.serverValueMap = new Reference2ObjectLinkedOpenHashMap<>(0);
 		this.clientValueMap = new Reference2ObjectLinkedOpenHashMap<>(0);
@@ -297,10 +267,6 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 	public CodeOrigin origin() {
 		return origin;
-	}
-
-	public boolean requiresRegistries() {
-		return requiresRegistries;
 	}
 
 	private DataResult<Ref<V>> resolveUnitRef(String key) {
@@ -585,12 +551,12 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public synchronized void readValues(CustomRegistryValueInfo info, RegistryAccess registryAccess, PlatformType platformType, CustomRegistryUpdateCallback.Type updateType) {
+	public synchronized void readValues(List<CustomRegistryValueInfo.ValueInfo> infoList, RegistryAccess registryAccess, PlatformType platformType, CustomRegistryUpdateCallback.Type updateType) {
 		var entries = new ArrayList<Map.Entry<String, V>>();
 
-		CustomRegistryValueNetworkMap<V> override = CustomRegistryValueNetworkMap.create(info.valueInfos().size());
+		CustomRegistryValueNetworkMap<V> override = CustomRegistryValueNetworkMap.create(infoList.size());
 
-		for (var entry : info.valueInfos()) {
+		for (var entry : infoList) {
 			int networkId = entry.networkId();
 			var key = entry.key().intern();
 			var type = getNetworkTypeMap().rx.get(entry.typeId());
@@ -702,8 +668,8 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		return codec;
 	}
 
-	public <B extends ByteBuf> StreamCodec<B, Ref<V>> streamCodec() {
-		return (StreamCodec) streamCodec;
+	public StreamCodec<RegistryFriendlyByteBuf, Ref<V>> streamCodec() {
+		return streamCodec;
 	}
 
 	public DataType<Ref<V>> dataType() {

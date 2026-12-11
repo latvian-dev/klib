@@ -11,9 +11,9 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 import java.util.List;
@@ -71,7 +71,7 @@ public interface BlockFilter extends BlockPredicate, CustomRegistryValue<BlockFi
 		.build();
 
 	Codec<Ref<BlockFilter>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<BlockFilter>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<BlockFilter>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BlockFilter>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<BlockFilter> registry) {

@@ -11,9 +11,9 @@ import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.util.CommandEvaluable;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -69,7 +69,7 @@ public interface EntityNumber extends ToDoubleFunction<Entity>, CustomRegistryVa
 	}
 
 	Codec<Ref<EntityNumber>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<EntityNumber>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<EntityNumber>> STREAM_CODEC = REGISTRY.streamCodec();
 
 	static void builtInTypes(CustomRegistryTypeCollector<EntityNumber> registry) {
 		registry.register(ZERO);

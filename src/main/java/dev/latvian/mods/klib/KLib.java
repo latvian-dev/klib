@@ -13,14 +13,20 @@ import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.interpolation.Interpolation;
 import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.kvector.KVector;
+import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
+import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryCollector;
+import dev.latvian.mods.klib.registry.CustomRegistryValueInfo;
 import dev.latvian.mods.klib.shape.Shape;
 import dev.latvian.mods.klib.visual.Visual;
 import dev.latvian.mods.klib.volume.Volume;
+import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
 
 public class KLib {
 	public static final String ID = "klib";
@@ -51,5 +57,19 @@ public class KLib {
 		registry.register(BulkLevelModification.REGISTRY, platform::collectBulkLevelModificationTypes);
 		registry.register(Visual.REGISTRY, platform::collectVisualTypes);
 		registry.register(Volume.REGISTRY, platform::collectVolumeTypes);
+	}
+
+	public static void syncAll(ServerPlayer player) {
+		var builder = new S2CPacketBundleBuilder();
+		var registryAccess = player.registryAccess();
+		var platformType = PlatformHelper.INSTANCE.getPlatform();
+		var values = new ArrayList<CustomRegistryValueInfo>();
+
+		for (var registry : CustomRegistry.ALL.values()) {
+			values.add(registry.writeValues(registryAccess, platformType));
+		}
+
+		builder.s2c(new SyncKLibGameDataPayload(platformType, values));
+		builder.send(player);
 	}
 }

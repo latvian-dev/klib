@@ -3,6 +3,9 @@ package dev.latvian.mods.klib.net;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -24,6 +27,10 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 		}
 
 		list.add(packet);
+	}
+
+	public void reset() {
+		list = null;
 	}
 
 	public void send(S2CPacketConsumer other) {
@@ -48,6 +55,27 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 		}
 	}
 
+	public List<Packet<? super ClientGamePacketListener>> build() {
+		var list1 = list;
+		List<Packet<? super ClientGamePacketListener>> result = new ArrayList<>(1);
+
+		while (!list1.isEmpty()) {
+			if (list1.size() == 1) {
+				result.add(list1.getFirst());
+				break;
+			} else if (list1.size() <= MAX_PER_BUNDLE) {
+				result.add(new ClientboundBundlePacket(list1));
+				break;
+			} else {
+				var packet = new ClientboundBundlePacket(list1.subList(0, MAX_PER_BUNDLE));
+				result.add(packet);
+				list1 = list1.subList(MAX_PER_BUNDLE, list1.size());
+			}
+		}
+
+		return result;
+	}
+
 	public void sendUnbundled(S2CPacketConsumer other) {
 		if (list == null || list.isEmpty()) {
 			return;
@@ -65,6 +93,34 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 			}
 		} else {
 			other.s2c(packet);
+		}
+	}
+
+	public List<Packet<? super ClientGamePacketListener>> buildUnbundled() {
+		List<Packet<? super ClientGamePacketListener>> result = new ArrayList<>(1);
+		sendUnbundled(result::add);
+		return result;
+	}
+
+	public void send(ServerPlayer player) {
+		for (var packet : build()) {
+			player.connection.send(packet);
+		}
+	}
+
+	public void send(ServerLevel level) {
+		for (var packet : build()) {
+			for (var player : level.players()) {
+				player.connection.send(packet);
+			}
+		}
+	}
+
+	public void send(MinecraftServer server) {
+		for (var packet : build()) {
+			for (var player : server.getPlayerList().getPlayers()) {
+				player.connection.send(packet);
+			}
 		}
 	}
 }

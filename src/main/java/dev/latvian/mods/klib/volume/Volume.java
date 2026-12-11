@@ -13,8 +13,8 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.klib.vertex.LineVertexCallback;
 import dev.latvian.mods.klib.vertex.QuadVertexCallback;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -38,7 +38,7 @@ public interface Volume extends VolumeLike, CustomRegistryValue<Volume> {
 		.build();
 
 	Codec<Ref<Volume>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<Volume>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<Volume>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Volume>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<Volume> registry) {

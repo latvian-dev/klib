@@ -13,14 +13,14 @@ public record CustomRegistryValueInfo(String registryId, List<ValueInfo> valueIn
 		public static final StreamCodec<ByteBuf, ValueInfo> STREAM_CODEC = CompositeStreamCodec.of(
 			ByteBufCodecs.VAR_INT, ValueInfo::networkId,
 			ByteBufCodecs.VAR_INT, ValueInfo::typeId,
-			ByteBufCodecs.STRING_UTF8, ValueInfo::key,
+			KLibStreamCodecs.INTERN_STRING, ValueInfo::key,
 			ByteBufCodecs.BYTE_ARRAY, ValueInfo::value,
 			ValueInfo::new
 		);
 	}
 
 	public static final StreamCodec<ByteBuf, CustomRegistryValueInfo> STREAM_CODEC = CompositeStreamCodec.of(
-		ByteBufCodecs.STRING_UTF8, CustomRegistryValueInfo::registryId,
+		KLibStreamCodecs.INTERN_STRING, CustomRegistryValueInfo::registryId,
 		KLibStreamCodecs.listOf(ValueInfo.STREAM_CODEC), CustomRegistryValueInfo::valueInfos,
 		CustomRegistryValueInfo::new
 	);

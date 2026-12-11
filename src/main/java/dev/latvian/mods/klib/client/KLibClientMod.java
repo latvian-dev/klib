@@ -2,6 +2,7 @@ package dev.latvian.mods.klib.client;
 
 import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
+import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
 import dev.latvian.mods.klib.icon.AtlasSpriteIcon;
 import dev.latvian.mods.klib.icon.ItemIcon;
@@ -12,14 +13,15 @@ import dev.latvian.mods.klib.icon.renderer.IconRenderingRegistryEvent;
 import dev.latvian.mods.klib.icon.renderer.ItemIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.SimpleColorIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.TextureIconRenderState;
-import dev.latvian.mods.klib.net.SyncCustomRegistriesTaskResponsePayload;
-import dev.latvian.mods.klib.net.SyncCustomRegistryMetaPayload;
-import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataPayload;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataResponsePayload;
+import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
 import dev.latvian.mods.klib.platform.NeoClientPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
 import dev.latvian.mods.klib.registry.CustomRegistryUpdateCallback;
+import dev.latvian.mods.klib.registry.CustomRegistryValueInfo;
 import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
@@ -30,8 +32,10 @@ import dev.latvian.mods.klib.visual.renderer.LineVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.ShapeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.TexturedCubeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.VisualRenderingRegistryEvent;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -47,6 +51,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -75,40 +81,61 @@ public class KLibClientMod {
 
 	@SubscribeEvent
 	public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-		event.register(SyncCustomRegistryMetaPayload.TYPE, KLibClientMod::handleServerRegistryMeta);
-		event.register(SyncCustomRegistryValuesPayload.TYPE, KLibClientMod::handleServerRegistryValues);
+		event.register(SyncKLibConfigDataPayload.TYPE, KLibClientMod::handleConfigDataSync);
+		event.register(SyncKLibGameDataPayload.TYPE, KLibClientMod::handleGameDataSync);
 	}
 
-	private static void handleServerRegistryMeta(SyncCustomRegistryMetaPayload payload, IPayloadContext context) {
+	private static void handleConfigDataSync(SyncKLibConfigDataPayload payload, IPayloadContext context) {
+		var registryAccess = ((ClientConfigurationPacketListenerImpl) context.listener()).receivedRegistries;
 		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
+
+		var dataTypes = new ReferenceOpenHashSet<>(DataType.getAll().stream().map(DataType::key).toList());
+		var missingTypes = new ArrayList<String>();
+
+		for (var dataType : payload.dataTypes()) {
+			if (!dataTypes.contains(dataType)) {
+				missingTypes.add(dataType);
+			}
+		}
+
+		if (!missingTypes.isEmpty()) {
+			context.connection().disconnect(Component.literal("Server has KLib DataTypes that client does not:\n\n" + String.join("\n", missingTypes)));
+			return;
+		}
+
+		var missingRegistries = new ArrayList<String>();
+
+		for (var registry : payload.registries()) {
+			if (!CustomRegistry.ALL.containsKey(registry.registryId())) {
+				missingRegistries.add(registry.registryId());
+			}
+		}
+
+		if (!missingRegistries.isEmpty()) {
+			context.connection().disconnect(Component.literal("Server has KLib CustomRegistries that client does not:\n\n" + String.join("\n", missingRegistries)));
+			return;
+		}
 
 		for (var registry : CustomRegistry.ALL.values()) {
 			var info = map.get(registry.registryId());
 			registry.readMeta(Cast.to(info));
+			registry.readValues(List.of(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG);
 		}
 
-		var registryAccess = ((ClientConfigurationPacketListenerImpl) context.listener()).receivedRegistries;
 		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
 
-		for (var info : payload.values()) {
-			var registry = CustomRegistry.ALL.get(info.registryId().intern());
-
-			if (registry != null) {
-				registry.readValues(Cast.to(info), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG);
-			}
-		}
-
-		if (context.listener().hasChannel(SyncCustomRegistriesTaskResponsePayload.TYPE)) {
-			context.reply(new SyncCustomRegistriesTaskResponsePayload(PlatformHelper.INSTANCE.getPlatform()));
+		if (context.listener().hasChannel(SyncKLibConfigDataResponsePayload.TYPE)) {
+			context.reply(new SyncKLibConfigDataResponsePayload(PlatformHelper.INSTANCE.getPlatform()));
 		}
 	}
 
-	private static void handleServerRegistryValues(SyncCustomRegistryValuesPayload payload, IPayloadContext context) {
-		var registry = CustomRegistry.ALL.get(payload.info().registryId().intern());
+	private static void handleGameDataSync(SyncKLibGameDataPayload payload, IPayloadContext context) {
+		var registryAccess = context.player().registryAccess();
+		var map = payload.values().stream().collect(Collectors.toMap(CustomRegistryValueInfo::registryId, Function.identity()));
 
-		if (registry != null) {
-			var registryAccess = context.player().registryAccess();
-			registry.readValues(Cast.to(payload.info()), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY);
+		for (var registry : CustomRegistry.ALL.values()) {
+			var info = map.get(registry.registryId());
+			registry.readValues(info == null ? List.of() : info.valueInfos(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY);
 		}
 	}
 

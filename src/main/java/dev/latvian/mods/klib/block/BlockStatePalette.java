@@ -13,9 +13,9 @@ import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -81,7 +81,7 @@ public record BlockStatePalette(
 		.build();
 
 	public static final Codec<Ref<BlockStatePalette>> CODEC = REGISTRY.codec();
-	public static final StreamCodec<ByteBuf, Ref<BlockStatePalette>> STREAM_CODEC = REGISTRY.streamCodec();
+	public static final StreamCodec<RegistryFriendlyByteBuf, Ref<BlockStatePalette>> STREAM_CODEC = REGISTRY.streamCodec();
 	public static final DataType<Ref<BlockStatePalette>> DATA_TYPE = REGISTRY.dataType();
 
 	public static void builtInTypes(CustomRegistryTypeCollector<BlockStatePalette> collector) {

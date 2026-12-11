@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.JOMLCodecs;
 import dev.latvian.mods.klib.codec.JOMLStreamCodecs;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import org.joml.Vector3fc;
 
@@ -16,7 +16,7 @@ public record OffsetShape(Vector3fc offset, Ref<Shape> shape) {
 		Shape.CODEC.fieldOf("shape").forGetter(OffsetShape::shape)
 	).apply(instance, OffsetShape::new));
 
-	public static final StreamCodec<ByteBuf, OffsetShape> STREAM_CODEC = CompositeStreamCodec.of(
+	public static final StreamCodec<RegistryFriendlyByteBuf, OffsetShape> STREAM_CODEC = CompositeStreamCodec.of(
 		JOMLStreamCodecs.VEC3C, OffsetShape::offset,
 		Shape.STREAM_CODEC, OffsetShape::shape,
 		OffsetShape::new

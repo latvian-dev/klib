@@ -14,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 public interface Icon extends CustomRegistryValue<Icon> {
 	UnitType<Icon> EMPTY = UnitType.create("empty", EmptyIcon.INSTANCE);
 
-	CustomRegistry<Icon> REGISTRY = CustomRegistry.<Icon>builder("icon").defaultType(EMPTY).requiresRegistries().build();
+	CustomRegistry<Icon> REGISTRY = CustomRegistry.<Icon>builder("icon").defaultType(EMPTY).build();
 	Codec<Ref<Icon>> CODEC = REGISTRY.codec();
 	StreamCodec<RegistryFriendlyByteBuf, Ref<Icon>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<Icon>> DATA_TYPE = REGISTRY.dataType();

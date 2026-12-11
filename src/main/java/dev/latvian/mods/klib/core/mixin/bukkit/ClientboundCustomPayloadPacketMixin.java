@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(ClientboundCustomPayloadPacket.class)
-public class ClientboundCustomPayloadPacketMixin {
+public abstract class ClientboundCustomPayloadPacketMixin {
 	@ModifyVariable(method = "<init>", at = @At("HEAD"), argsOnly = true, name = "payload")
-	private static CustomPacketPayload vl$wrap(CustomPacketPayload payload) {
+	private static CustomPacketPayload klib$wrap(CustomPacketPayload payload) {
 		return KLibClientboundCustomPayloadPacket.wrap(payload);
 	}
 }

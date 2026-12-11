@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public record CodeOrigin(List<Entry> entries) {
 	public record Entry(String fullLine, String file, String method, int line) {
@@ -84,7 +85,7 @@ public record CodeOrigin(List<Entry> entries) {
 
 	@Override
 	public @NonNull String toString() {
-		return entries.isEmpty() ? "Unknown Origin" : entries.toString();
+		return entries.isEmpty() ? "Unknown Origin" : entries.size() == 1 ? entries.getFirst().toString() : entries.stream().map(Entry::toString).collect(Collectors.joining(" <- ", "( ", " )"));
 	}
 
 	public Entry first() {

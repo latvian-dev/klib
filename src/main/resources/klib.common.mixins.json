@@ -14,6 +14,7 @@
 		"FoodDataMixin",
 		"LevelMixin",
 		"MinecraftServerMixin",
+		"PlayerListMixin",
 		"PlayerMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerGamePacketListenerImplMixin",

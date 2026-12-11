@@ -7,8 +7,8 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 
@@ -20,7 +20,7 @@ public interface BulkLevelModification extends CustomRegistryValue<BulkLevelModi
 	CustomRegistry<BulkLevelModification> REGISTRY = CustomRegistry.create("bulk_level_modification", NONE);
 
 	Codec<Ref<BulkLevelModification>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<BulkLevelModification>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<BulkLevelModification>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BulkLevelModification>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<BulkLevelModification> registry) {

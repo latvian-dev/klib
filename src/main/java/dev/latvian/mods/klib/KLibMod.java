@@ -3,10 +3,10 @@ package dev.latvian.mods.klib;
 import dev.latvian.mods.klib.command.KLibCommandArgumentTypes;
 import dev.latvian.mods.klib.core.KLibExtensions;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
-import dev.latvian.mods.klib.net.SyncCustomRegistriesTask;
-import dev.latvian.mods.klib.net.SyncCustomRegistriesTaskResponsePayload;
-import dev.latvian.mods.klib.net.SyncCustomRegistryMetaPayload;
-import dev.latvian.mods.klib.net.SyncCustomRegistryValuesPayload;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataPayload;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataResponsePayload;
+import dev.latvian.mods.klib.net.SyncKLibDataTask;
+import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
 import dev.latvian.mods.klib.platform.NeoPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
@@ -22,7 +22,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -77,13 +76,6 @@ public class KLibMod {
 		KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS = KLibBuiltInRegistries.STATIC_REGISTRY_ACCESS;
 	}
 
-	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void syncDataPacks(OnDatapackSyncEvent event) {
-		if (event.getPlayer() == null) {
-			event.getRelevantPlayers().forEach(CustomRegistry::syncAll);
-		}
-	}
-
 	@SubscribeEvent
 	public static void register(RegisterEvent event) {
 		KLibBuiltInRegistries.registerAll(key -> event.getRegistryKey() == key);
@@ -101,15 +93,15 @@ public class KLibMod {
 	@SubscribeEvent
 	public static void registerPackets(RegisterPayloadHandlersEvent event) {
 		var registrar = event.registrar("1").optional();
-		registrar.configurationToClient(SyncCustomRegistryMetaPayload.TYPE, SyncCustomRegistryMetaPayload.STREAM_CODEC);
-		registrar.configurationToServer(SyncCustomRegistriesTaskResponsePayload.TYPE, SyncCustomRegistriesTaskResponsePayload.STREAM_CODEC, KLibMod::handleClientSyncCustomRegistriesTaskResponse);
-		registrar.playToClient(SyncCustomRegistryValuesPayload.TYPE, SyncCustomRegistryValuesPayload.STREAM_CODEC);
+		registrar.configurationToClient(SyncKLibConfigDataPayload.TYPE, SyncKLibConfigDataPayload.STREAM_CODEC);
+		registrar.configurationToServer(SyncKLibConfigDataResponsePayload.TYPE, SyncKLibConfigDataResponsePayload.STREAM_CODEC, KLibMod::handleClientSyncCustomRegistriesTaskResponse);
+		registrar.playToClient(SyncKLibGameDataPayload.TYPE, SyncKLibGameDataPayload.STREAM_CODEC);
 	}
 
-	private static void handleClientSyncCustomRegistriesTaskResponse(SyncCustomRegistriesTaskResponsePayload payload, IPayloadContext context) {
+	private static void handleClientSyncCustomRegistriesTaskResponse(SyncKLibConfigDataResponsePayload payload, IPayloadContext context) {
 		var listener = (ServerConfigurationPacketListenerImpl) context.listener();
 		KLibExtensions.set(listener, 1, payload.platformType());
-		KLib.LOGGER.info("Registries synced to " + listener.getOwner().name());
-		context.finishCurrentTask(SyncCustomRegistriesTask.TYPE);
+		KLib.LOGGER.info(CustomRegistry.ALL.size() + " registries synced to " + listener.getOwner().name());
+		context.finishCurrentTask(SyncKLibDataTask.TYPE);
 	}
 }

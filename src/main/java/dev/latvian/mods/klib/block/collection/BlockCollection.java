@@ -8,7 +8,7 @@ import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.klib.registry.CustomRegistryValue;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.UnitType;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 
@@ -19,7 +19,7 @@ public interface BlockCollection extends CustomRegistryValue<BlockCollection> {
 	UnitType<BlockCollection> EMPTY = UnitType.create("empty", EmptyBlockCollection.INSTANCE);
 	CustomRegistry<BlockCollection> REGISTRY = CustomRegistry.create("block_collection", PositionedBlock.TYPE);
 	Codec<Ref<BlockCollection>> CODEC = REGISTRY.codec();
-	StreamCodec<ByteBuf, Ref<BlockCollection>> STREAM_CODEC = REGISTRY.streamCodec();
+	StreamCodec<RegistryFriendlyByteBuf, Ref<BlockCollection>> STREAM_CODEC = REGISTRY.streamCodec();
 	DataType<Ref<BlockCollection>> DATA_TYPE = REGISTRY.dataType();
 
 	static void builtInTypes(CustomRegistryTypeCollector<BlockCollection> collector) {

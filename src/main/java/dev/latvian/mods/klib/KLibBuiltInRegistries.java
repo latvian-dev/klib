@@ -1,7 +1,7 @@
 package dev.latvian.mods.klib;
 
 import dev.latvian.mods.klib.environment.KLibEnvironmentAttributes;
-import dev.latvian.mods.klib.net.SyncCustomRegistriesTask;
+import dev.latvian.mods.klib.net.SyncKLibDataTask;
 import dev.latvian.mods.klib.particle.KLibParticles;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import net.minecraft.core.Registry;
@@ -25,7 +25,7 @@ public class KLibBuiltInRegistries {
 	public static RegistryAccess.Frozen CLIENT_REGISTRY_ACCESS = STATIC_REGISTRY_ACCESS;
 
 	static {
-		CONFIGURATION_TASKS.add(SyncCustomRegistriesTask::new);
+		CONFIGURATION_TASKS.add(SyncKLibDataTask::new);
 	}
 
 	public static RegistryAccess getRegistryAccess(boolean client) {
