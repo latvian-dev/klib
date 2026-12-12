@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
@@ -102,6 +103,30 @@ public interface KLibStreamCodecs {
 
 	static <B extends ByteBuf, K, V> StreamCodec<B, Map<K, V>> unboundedMap(StreamCodec<? super B, K> keyCodec, StreamCodec<? super B, V> valueCodec) {
 		return unboundedMap(keyCodec, valueCodec, false, false);
+	}
+
+	static <B extends ByteBuf, V> StreamCodec<B, V[]> array(StreamCodec<? super B, V> parent, IntFunction<V[]> arrayFactory) {
+		return new StreamCodec<>() {
+			@Override
+			public V[] decode(B buf) {
+				var value = arrayFactory.apply(VarInt.read(buf));
+
+				for (int i = 0; i < value.length; i++) {
+					value[i] = parent.decode(buf);
+				}
+
+				return value;
+			}
+
+			@Override
+			public void encode(B buf, V[] value) {
+				VarInt.write(buf, value.length);
+
+				for (var v : value) {
+					parent.encode(buf, v);
+				}
+			}
+		};
 	}
 
 	StreamCodec<ByteBuf, Float> FLOAT_OR_ZERO = optional(ByteBufCodecs.FLOAT, 0F);
@@ -214,6 +239,72 @@ public interface KLibStreamCodecs {
 		@Override
 		public void encode(ByteBuf buf, Optional<Boolean> value) {
 			buf.writeByte(value.isPresent() ? value.get() ? 1 : 0 : 2);
+		}
+	};
+
+	StreamCodec<ByteBuf, int[]> INT_ARRAY = new StreamCodec<>() {
+		@Override
+		public int[] decode(ByteBuf buf) {
+			var value = new int[VarInt.read(buf)];
+
+			for (int i = 0; i < value.length; i++) {
+				value[i] = buf.readInt();
+			}
+
+			return value;
+		}
+
+		@Override
+		public void encode(ByteBuf buf, int[] value) {
+			VarInt.write(buf, value.length);
+
+			for (int v : value) {
+				buf.writeInt(v);
+			}
+		}
+	};
+
+	StreamCodec<ByteBuf, int[]> VAR_INT_ARRAY = new StreamCodec<>() {
+		@Override
+		public int[] decode(ByteBuf buf) {
+			var value = new int[VarInt.read(buf)];
+
+			for (int i = 0; i < value.length; i++) {
+				value[i] = VarInt.read(buf);
+			}
+
+			return value;
+		}
+
+		@Override
+		public void encode(ByteBuf buf, int[] value) {
+			VarInt.write(buf, value.length);
+
+			for (int v : value) {
+				VarInt.write(buf, v);
+			}
+		}
+	};
+
+	StreamCodec<ByteBuf, long[]> VAR_LONG_ARRAY = new StreamCodec<>() {
+		@Override
+		public long[] decode(ByteBuf buf) {
+			var value = new long[VarInt.read(buf)];
+
+			for (int i = 0; i < value.length; i++) {
+				value[i] = VarLong.read(buf);
+			}
+
+			return value;
+		}
+
+		@Override
+		public void encode(ByteBuf buf, long[] value) {
+			VarInt.write(buf, value.length);
+
+			for (long v : value) {
+				VarLong.write(buf, v);
+			}
 		}
 	};
 
