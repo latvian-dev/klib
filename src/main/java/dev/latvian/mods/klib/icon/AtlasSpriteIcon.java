@@ -7,7 +7,9 @@ import dev.latvian.mods.klib.codec.MCCodecs;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.registry.DynamicType;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
+import net.minecraft.resources.Identifier;
 
 public record AtlasSpriteIcon(AtlasSprite sprite, Color tint) implements Icon {
 	public static final DynamicType<Icon> TYPE = DynamicType.create(
@@ -22,6 +24,14 @@ public record AtlasSpriteIcon(AtlasSprite sprite, Color tint) implements Icon {
 			AtlasSpriteIcon::new
 		)
 	);
+
+	public static AtlasSpriteIcon block(Identifier sprite) {
+		return new AtlasSpriteIcon(new AtlasSprite(AtlasIds.BLOCKS, sprite), Color.WHITE);
+	}
+
+	public static AtlasSpriteIcon item(Identifier sprite) {
+		return new AtlasSpriteIcon(new AtlasSprite(AtlasIds.ITEMS, sprite), Color.WHITE);
+	}
 
 	@Override
 	public DynamicType<Icon> type() {
