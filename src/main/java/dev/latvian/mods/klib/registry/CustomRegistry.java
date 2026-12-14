@@ -481,7 +481,7 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public synchronized CustomRegistryValueInfo writeValues(RegistryAccess registryAccess, PlatformType platformType, boolean snapshot) {
+	public synchronized CustomRegistryValueInfo writeValues(RegistryAccess registryAccess, PlatformType platformType, boolean replay) {
 		var list = new ArrayList<CustomRegistryValueInfo.ValueInfo>();
 
 		for (var ref : serverValueMap.values()) {

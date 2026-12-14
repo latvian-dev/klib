@@ -18,6 +18,7 @@
 		"PlayerMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerGamePacketListenerImplMixin",
+		"ServerPlayerMixin",
 		"UseOnContextMixin"
 	],
 	"client": [
