@@ -7,9 +7,9 @@ import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
 import dev.latvian.mods.klib.util.GameUtils;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 
@@ -19,16 +19,18 @@ import java.util.function.Consumer;
 public class SyncKLibDataTask implements ConfigurationTask {
 	public static final Type TYPE = new Type(KLib.ID + ":sync");
 
+	public final MinecraftServer server;
 	public final PlatformType platformType;
-	private final RegistryAccess.Frozen registryAccess;
 
 	public SyncKLibDataTask(ServerConfigurationPacketListenerImpl listener) {
+		this.server = GameUtils.getServer(listener);
 		this.platformType = PlatformHelper.INSTANCE.getPlatform();
-		this.registryAccess = GameUtils.getServer(listener).registryAccess();
 	}
 
 	@Override
 	public void start(Consumer<Packet<?>> connection) {
+		int flags = 0;
+
 		var dataTypes = DataType.getAll().stream().map(DataType::key).toList();
 
 		var metaList = new ArrayList<CustomRegistryMetaInfo>();
@@ -38,6 +40,7 @@ public class SyncKLibDataTask implements ConfigurationTask {
 		}
 
 		connection.accept(new ClientboundCustomPayloadPacket(new SyncKLibConfigDataPayload(
+			flags,
 			platformType,
 			dataTypes,
 			metaList

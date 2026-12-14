@@ -86,6 +86,8 @@ public class KLibClientMod {
 	}
 
 	private static void handleConfigDataSync(SyncKLibConfigDataPayload payload, IPayloadContext context) {
+		boolean sharedScope = context.connection().isMemoryConnection();
+
 		var registryAccess = ((ClientConfigurationPacketListenerImpl) context.listener()).receivedRegistries;
 		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
 
@@ -119,7 +121,7 @@ public class KLibClientMod {
 		for (var registry : CustomRegistry.ALL.values()) {
 			var info = map.get(registry.registryId());
 			registry.readMeta(Cast.to(info));
-			registry.readValues(List.of(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG);
+			registry.readValues(List.of(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG, sharedScope);
 		}
 
 		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
@@ -130,12 +132,14 @@ public class KLibClientMod {
 	}
 
 	private static void handleGameDataSync(SyncKLibGameDataPayload payload, IPayloadContext context) {
+		boolean sharedScope = context.connection().isMemoryConnection();
+
 		var registryAccess = context.player().registryAccess();
 		var map = payload.values().stream().collect(Collectors.toMap(CustomRegistryValueInfo::registryId, Function.identity()));
 
 		for (var registry : CustomRegistry.ALL.values()) {
 			var info = map.get(registry.registryId());
-			registry.readValues(info == null ? List.of() : info.valueInfos(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY);
+			registry.readValues(info == null ? List.of() : info.valueInfos(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY, sharedScope);
 		}
 	}
 

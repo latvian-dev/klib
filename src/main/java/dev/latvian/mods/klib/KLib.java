@@ -63,6 +63,8 @@ public class KLib {
 	}
 
 	public static void sync(Player player, S2CPacketConsumer packets, boolean replay) {
+		int flags = 0;
+
 		var registryAccess = player.registryAccess();
 		var platformType = PlatformHelper.INSTANCE.getPlatform();
 		var values = new ArrayList<CustomRegistryValueInfo>();
@@ -71,7 +73,7 @@ public class KLib {
 			values.add(registry.writeValues(registryAccess, platformType, replay));
 		}
 
-		packets.s2c(new SyncKLibGameDataPayload(platformType, values));
+		packets.s2c(new SyncKLibGameDataPayload(flags, platformType, values));
 	}
 
 	public static void sync(ServerPlayer player, ServerLevel level, int type) {

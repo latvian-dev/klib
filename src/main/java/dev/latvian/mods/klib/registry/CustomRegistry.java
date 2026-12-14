@@ -76,8 +76,10 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 	public static void release() {
 		for (var registry : ALL.values()) {
+			registry.serverValueMap.clear();
 			registry.networkTypeMapOverride = null;
 			registry.networkValueMapOverride = null;
+			registry.updateValuesAndRefs();
 		}
 	}
 
@@ -377,15 +379,17 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 		typeList = List.copyOf(typeMap.values());
 
-		networkTypeMap = CustomRegistryTypeNetworkMap.create(typeList.size());
+		var netMap = CustomRegistryTypeNetworkMap.<V>create(typeList.size());
 
 		int index = 1;
 
 		for (var type : typeList) {
-			networkTypeMap.rx.put(index, type);
-			networkTypeMap.tx.put(type, index);
+			netMap.rx.put(index, type);
+			netMap.tx.put(type, index);
 			index++;
 		}
+
+		networkTypeMap = netMap;
 
 		updateValues(List.of(), RefType.SERVER);
 		isBound = true;
@@ -431,10 +435,19 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 	}
 
 	public void updateValues(Collection<? extends Map.Entry<String, ? extends V>> entries, RefType refType) {
-		updateValues(entries, refType, refType == RefType.SERVER ? CustomRegistryUpdateCallback.Type.SERVER : CustomRegistryUpdateCallback.Type.CLIENT);
+		updateValues(entries, refType, refType == RefType.SERVER ? CustomRegistryUpdateCallback.Type.SERVER : CustomRegistryUpdateCallback.Type.CLIENT, false);
 	}
 
-	private synchronized void updateValues(Collection<? extends Map.Entry<String, ? extends V>> entries, RefType refType, CustomRegistryUpdateCallback.Type updateType) {
+	private synchronized void updateValues(
+		Collection<? extends Map.Entry<String, ? extends V>> entries,
+		RefType refType,
+		CustomRegistryUpdateCallback.Type updateType,
+		boolean sharedScope
+	) {
+		if (sharedScope && updateType == CustomRegistryUpdateCallback.Type.REMOTE_CONFIG) {
+			return;
+		}
+
 		Map<String, Ref<V>> valueMap;
 
 		if (refType == RefType.SERVER) {
@@ -458,26 +471,24 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 		updateValuesAndRefs();
 
-		if (refType == RefType.SERVER) {
+		if (refType == RefType.SERVER && !updateType.isRemote()) {
 			var netList = new ArrayList<>(valueMap.values());
 			netList.sort(WithKey.COMPARATOR);
-			networkValueMap = CustomRegistryValueNetworkMap.create(netList.size());
+			var netMap = CustomRegistryValueNetworkMap.<V>create(netList.size());
 
 			int networkId = 1;
 
 			for (var ref : netList) {
-				networkValueMap.rx.put(networkId, ref);
-				networkValueMap.tx.put(ref.key(), networkId);
+				netMap.rx.put(networkId, ref);
+				netMap.tx.put(ref.key(), networkId);
 				networkId++;
 			}
+
+			networkValueMap = netMap;
 		}
 
-		onUpdate(updateType);
-	}
-
-	public void onUpdate(CustomRegistryUpdateCallback.Type type) {
 		for (var callback : onUpdate) {
-			callback.onUpdate(valueList, type);
+			callback.onUpdate(valueList, updateType);
 		}
 	}
 
@@ -506,8 +517,8 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 	private void updateValuesAndRefs() {
 		var newValueList = new ArrayList<Ref<V>>(serverValueMap.size() + clientValueMap.size() + typeList.size() + 1);
-		newValueList.addAll(serverValueMap.values());
 		newValueList.addAll(clientValueMap.values());
+		newValueList.addAll(serverValueMap.values());
 
 		for (var type : typeList) {
 			if (type != defaultType) {
@@ -551,10 +562,10 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 		}
 	}
 
-	public synchronized void readValues(List<CustomRegistryValueInfo.ValueInfo> infoList, RegistryAccess registryAccess, PlatformType platformType, CustomRegistryUpdateCallback.Type updateType) {
+	@ApiStatus.Internal
+	public synchronized void readValues(List<CustomRegistryValueInfo.ValueInfo> infoList, RegistryAccess registryAccess, PlatformType platformType, CustomRegistryUpdateCallback.Type updateType, boolean sharedScope) {
 		var entries = new ArrayList<Map.Entry<String, V>>();
-
-		CustomRegistryValueNetworkMap<V> override = CustomRegistryValueNetworkMap.create(infoList.size());
+		var override = CustomRegistryValueNetworkMap.<V>create(infoList.size());
 
 		for (var entry : infoList) {
 			int networkId = entry.networkId();
@@ -588,7 +599,7 @@ public class CustomRegistry<V> implements Iterable<Ref<V>> {
 
 		networkValueMapOverride = override;
 
-		updateValues(entries, RefType.SERVER, updateType);
+		updateValues(entries, RefType.SERVER, updateType, sharedScope);
 	}
 
 	@Nullable
