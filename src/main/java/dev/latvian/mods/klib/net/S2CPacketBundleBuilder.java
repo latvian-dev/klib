@@ -58,7 +58,7 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 	public List<Packet<? super ClientGamePacketListener>> build() {
 		var list1 = list;
 
-		if (list1.isEmpty()) {
+		if (list1 == null || list1.isEmpty()) {
 			return List.of();
 		}
 
