@@ -7,7 +7,9 @@
 		"ChunkMapMixin",
 		"ConditionalOpsMixin",
 		"EnumArgumentMixin",
-		"MinecraftServerMixin"
+		"MinecraftServerMixin",
+		"NetworkRegistryMixin",
+		"ServerboundCustomPayloadPacketMixin"
 	],
 	"client": [
 	],

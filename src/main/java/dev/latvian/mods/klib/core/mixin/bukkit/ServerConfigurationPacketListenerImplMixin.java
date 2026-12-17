@@ -22,7 +22,7 @@ public abstract class ServerConfigurationPacketListenerImplMixin {
 	private void klib$addOptionalTasks(CallbackInfo ci) {
 		var connection = (ServerConfigurationPacketListenerImpl) (Object) this;
 
-		for (var task : KLibBridge.configurationTasks) {
+		for (var task : KLibBridge.configTasks) {
 			configurationTasks.add(task.apply(connection));
 		}
 	}

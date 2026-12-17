@@ -7,6 +7,7 @@ import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.core.api.KLibObject;
 import dev.latvian.mods.klib.interpolation.WrappedEasingType;
+import dev.latvian.mods.klib.net.KLibNet;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +21,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -58,7 +60,11 @@ public class KLibExtensions {
 
 			var b = findClass("dev.latvian.mods.klib.core.api.KLibBridge");
 			lookup.findStaticVarHandle(b, "serverRegistryAccess", Supplier.class).set((Supplier<RegistryAccess.Frozen>) () -> KLibBuiltInRegistries.SERVER_REGISTRY_ACCESS);
-			lookup.findStaticVarHandle(b, "configurationTasks", List.class).set(KLibBuiltInRegistries.CONFIGURATION_TASKS);
+			lookup.findStaticVarHandle(b, "configTasks", List.class).set(KLibNet.CONFIG_TASKS);
+			lookup.findStaticVarHandle(b, "c2sConfigPackets", Map.class).set(KLibNet.C2S_CONFIG_PACKETS);
+			lookup.findStaticVarHandle(b, "c2sGamePackets", Map.class).set(KLibNet.C2S_GAME_PACKETS);
+			lookup.findStaticVarHandle(b, "s2cConfigPackets", Map.class).set(KLibNet.S2C_CONFIG_PACKETS);
+			lookup.findStaticVarHandle(b, "s2cGamePackets", Map.class).set(KLibNet.S2C_GAME_PACKETS);
 			lookup.findStaticVarHandle(b, "easingTypeCodec", UnaryOperator.class).set(WrappedEasingType.wrap());
 			lookup.findStaticVarHandle(b, "setWeatherParameters", Function5.class).set(setWeatherParameters);
 			lookup.findStaticVarHandle(b, "setGameRule", Function4.class).set(setGameRule);

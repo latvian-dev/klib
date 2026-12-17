@@ -2,7 +2,6 @@ package dev.latvian.mods.klib.client;
 
 import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
-import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
 import dev.latvian.mods.klib.icon.AtlasSpriteIcon;
 import dev.latvian.mods.klib.icon.ItemIcon;
@@ -13,17 +12,11 @@ import dev.latvian.mods.klib.icon.renderer.IconRenderingRegistryEvent;
 import dev.latvian.mods.klib.icon.renderer.ItemIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.SimpleColorIconRenderState;
 import dev.latvian.mods.klib.icon.renderer.TextureIconRenderState;
-import dev.latvian.mods.klib.net.SyncKLibConfigDataPayload;
-import dev.latvian.mods.klib.net.SyncKLibConfigDataResponsePayload;
-import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
+import dev.latvian.mods.klib.net.KLibClientNet;
 import dev.latvian.mods.klib.platform.NeoClientPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistry;
-import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
-import dev.latvian.mods.klib.registry.CustomRegistryUpdateCallback;
-import dev.latvian.mods.klib.registry.CustomRegistryValueInfo;
 import dev.latvian.mods.klib.registry.RefType;
-import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.visual.LineVisual;
 import dev.latvian.mods.klib.visual.ShapeVisual;
@@ -32,10 +25,7 @@ import dev.latvian.mods.klib.visual.renderer.LineVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.ShapeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.TexturedCubeVisualRenderState;
 import dev.latvian.mods.klib.visual.renderer.VisualRenderingRegistryEvent;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -47,14 +37,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Mod(value = KLib.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = KLib.ID, value = Dist.CLIENT)
@@ -67,6 +50,7 @@ public class KLibClientMod {
 	public static void setup(FMLClientSetupEvent event) {
 		ModLoader.postEvent(new IconRenderingRegistryEvent());
 		ModLoader.postEvent(new VisualRenderingRegistryEvent());
+		KLibClientNet.init();
 	}
 
 	@SubscribeEvent
@@ -77,70 +61,6 @@ public class KLibClientMod {
 	@SubscribeEvent
 	public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
 		KLibKeys.register(event);
-	}
-
-	@SubscribeEvent
-	public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
-		event.register(SyncKLibConfigDataPayload.TYPE, KLibClientMod::handleConfigDataSync);
-		event.register(SyncKLibGameDataPayload.TYPE, KLibClientMod::handleGameDataSync);
-	}
-
-	private static void handleConfigDataSync(SyncKLibConfigDataPayload payload, IPayloadContext context) {
-		boolean sharedScope = context.connection().isMemoryConnection();
-
-		var registryAccess = ((ClientConfigurationPacketListenerImpl) context.listener()).receivedRegistries;
-		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
-
-		var dataTypes = new ReferenceOpenHashSet<>(DataType.getAll().stream().map(DataType::key).toList());
-		var missingTypes = new ArrayList<String>();
-
-		for (var dataType : payload.dataTypes()) {
-			if (!dataTypes.contains(dataType)) {
-				missingTypes.add(dataType);
-			}
-		}
-
-		if (!missingTypes.isEmpty()) {
-			context.connection().disconnect(Component.literal("Server has KLib DataTypes that client does not:\n\n" + String.join("\n", missingTypes)));
-			return;
-		}
-
-		var missingRegistries = new ArrayList<String>();
-
-		for (var registry : payload.registries()) {
-			if (!CustomRegistry.ALL.containsKey(registry.registryId())) {
-				missingRegistries.add(registry.registryId());
-			}
-		}
-
-		if (!missingRegistries.isEmpty()) {
-			context.connection().disconnect(Component.literal("Server has KLib CustomRegistries that client does not:\n\n" + String.join("\n", missingRegistries)));
-			return;
-		}
-
-		for (var registry : CustomRegistry.ALL.values()) {
-			var info = map.get(registry.registryId());
-			registry.readMeta(Cast.to(info));
-			registry.readValues(List.of(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG, sharedScope);
-		}
-
-		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
-
-		if (context.listener().hasChannel(SyncKLibConfigDataResponsePayload.TYPE)) {
-			context.reply(new SyncKLibConfigDataResponsePayload(PlatformHelper.INSTANCE.getPlatform()));
-		}
-	}
-
-	private static void handleGameDataSync(SyncKLibGameDataPayload payload, IPayloadContext context) {
-		boolean sharedScope = context.connection().isMemoryConnection();
-
-		var registryAccess = context.player().registryAccess();
-		var map = payload.values().stream().collect(Collectors.toMap(CustomRegistryValueInfo::registryId, Function.identity()));
-
-		for (var registry : CustomRegistry.ALL.values()) {
-			var info = map.get(registry.registryId());
-			registry.readValues(info == null ? List.of() : info.valueInfos(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY, sharedScope);
-		}
 	}
 
 	@SubscribeEvent
