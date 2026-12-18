@@ -56,29 +56,15 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 	}
 
 	public List<Packet<? super ClientGamePacketListener>> build() {
-		var list1 = list;
-
-		if (list1 == null || list1.isEmpty()) {
+		if (list == null || list.isEmpty()) {
 			return List.of();
+		} else if (list.size() == 1) {
+			return List.of(list.getFirst());
+		} else {
+			var result = new ArrayList<Packet<? super ClientGamePacketListener>>(1);
+			send(result::add);
+			return result;
 		}
-
-		List<Packet<? super ClientGamePacketListener>> result = new ArrayList<>(1);
-
-		while (!list1.isEmpty()) {
-			if (list1.size() == 1) {
-				result.add(list1.getFirst());
-				break;
-			} else if (list1.size() <= MAX_PER_BUNDLE) {
-				result.add(new ClientboundBundlePacket(list1));
-				break;
-			} else {
-				var packet = new ClientboundBundlePacket(list1.subList(0, MAX_PER_BUNDLE));
-				result.add(packet);
-				list1 = list1.subList(MAX_PER_BUNDLE, list1.size());
-			}
-		}
-
-		return result;
 	}
 
 	public void sendUnbundled(S2CPacketConsumer other) {
@@ -102,29 +88,55 @@ public class S2CPacketBundleBuilder implements S2CPacketConsumer {
 	}
 
 	public List<Packet<? super ClientGamePacketListener>> buildUnbundled() {
-		List<Packet<? super ClientGamePacketListener>> result = new ArrayList<>(1);
-		sendUnbundled(result::add);
-		return result;
-	}
+		if (list == null || list.isEmpty()) {
+			return List.of();
+		} else if (list.size() == 1 && !(list.getFirst() instanceof ClientboundBundlePacket)) {
+			return List.of(list.getFirst());
+		} else {
+			var result = new ArrayList<Packet<? super ClientGamePacketListener>>(1);
 
-	public void send(ServerPlayer player) {
-		for (var packet : build()) {
-			player.connection.send(packet);
+			for (var packet : list) {
+				sendUnbundled0(result::add, packet);
+			}
+
+			return result;
 		}
 	}
 
-	public void send(ServerLevel level) {
-		for (var packet : build()) {
-			for (var player : level.players()) {
+	public void send(ServerPlayer player) {
+		var packets = build();
+
+		if (!packets.isEmpty()) {
+			for (var packet : packets) {
 				player.connection.send(packet);
 			}
 		}
 	}
 
+	public void send(ServerLevel level) {
+		var packets = build();
+
+		if (!packets.isEmpty()) {
+			var players = level.players();
+
+			for (var packet : packets) {
+				for (var player : players) {
+					player.connection.send(packet);
+				}
+			}
+		}
+	}
+
 	public void send(MinecraftServer server) {
-		for (var packet : build()) {
-			for (var player : server.getPlayerList().getPlayers()) {
-				player.connection.send(packet);
+		var packets = build();
+
+		if (!packets.isEmpty()) {
+			var players = server.getPlayerList().getPlayers();
+
+			for (var packet : packets) {
+				for (var player : players) {
+					player.connection.send(packet);
+				}
 			}
 		}
 	}

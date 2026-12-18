@@ -31,7 +31,7 @@ public interface Context {
 		if (listener() instanceof ServerCommonPacketListenerImpl listener) {
 			return GameUtils.getServer(listener);
 		} else {
-			throw new IllegalStateException("server() not available in S2C packets");
+			throw new IllegalStateException("server() not available on client side");
 		}
 	}
 

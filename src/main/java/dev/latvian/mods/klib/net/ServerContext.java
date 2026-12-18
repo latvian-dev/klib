@@ -6,10 +6,11 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
-import net.minecraft.world.entity.player.Player;
 
 public record ServerContext(MinecraftServer server, ServerCommonPacketListenerImpl listener) implements Context {
 	@Override
@@ -33,11 +34,20 @@ public record ServerContext(MinecraftServer server, ServerCommonPacketListenerIm
 	}
 
 	@Override
-	public Player player() {
+	public ServerPlayer player() {
 		if (listener instanceof ServerGamePacketListenerImpl l) {
 			return l.player;
 		} else {
 			throw new IllegalStateException("player() is not available during server configuration stage");
+		}
+	}
+
+	@Override
+	public ServerLevel level() {
+		if (listener instanceof ServerGamePacketListenerImpl l) {
+			return l.player.level();
+		} else {
+			throw new IllegalStateException("level() is not available during server configuration stage");
 		}
 	}
 

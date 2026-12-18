@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 public record ClientContext(Minecraft mc, ClientCommonPacketListenerImpl listener) implements Context {
 	@Override
@@ -37,6 +38,15 @@ public record ClientContext(Minecraft mc, ClientCommonPacketListenerImpl listene
 			return mc.player;
 		} else {
 			throw new IllegalStateException("player() is not available during client configuration stage");
+		}
+	}
+
+	@Override
+	public Level level() {
+		if (listener instanceof ClientPacketListener) {
+			return mc.level;
+		} else {
+			throw new IllegalStateException("level() is not available during client configuration stage");
 		}
 	}
 

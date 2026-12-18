@@ -16,9 +16,12 @@ public interface CustomPayload extends CustomPacketPayload {
 	}
 
 	default void handleAsync(Context ctx) {
-		ctx.syncFuture(() -> handle(ctx)).exceptionally(ex -> {
-			KLib.LOGGER.error("Failed to handle packet '%s' @ %s".formatted(getType().type().id(), this), ex);
-			return null;
+		ctx.sync(() -> {
+			try {
+				handle(ctx);
+			} catch (Exception ex) {
+				KLib.LOGGER.error("Failed to handle packet '%s' @ %s".formatted(getType().type().id(), this), ex);
+			}
 		});
 	}
 
