@@ -22,10 +22,10 @@ public record SyncKLibConfigDataResponsePayload(
 	}
 
 	@Override
-	public void handle(Context context) {
-		var listener = (ServerConfigurationPacketListenerImpl) context.listener();
+	public void handle(Context ctx) {
+		var listener = (ServerConfigurationPacketListenerImpl) ctx.listener();
 		KLibExtensions.set(listener, 1, platformType);
 		KLib.LOGGER.info(CustomRegistry.ALL.size() + " registries synced to " + listener.getOwner().name());
-		context.finishTask(SyncKLibDataTask.TYPE);
+		ctx.finishTask(SyncKLibDataTask.TYPE);
 	}
 }

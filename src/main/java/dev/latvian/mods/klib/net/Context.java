@@ -78,4 +78,8 @@ public interface Context {
 	default void disconnect(Component component) {
 		disconnect(new DisconnectionDetails(component));
 	}
+
+	default void disconnect(String text) {
+		disconnect(Component.literal(text));
+	}
 }

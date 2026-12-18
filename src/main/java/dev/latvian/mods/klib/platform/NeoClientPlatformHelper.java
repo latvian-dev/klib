@@ -18,7 +18,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.Entity;
@@ -123,6 +122,7 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 		var listener = (ClientConfigurationPacketListenerImpl) ctx.listener();
 		boolean sharedScope = listener.getConnection().isMemoryConnection();
 		var registryAccess = listener.receivedRegistries;
+
 		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
 
 		var dataTypes = new ReferenceOpenHashSet<>(DataType.getAll().stream().map(DataType::key).toList());
@@ -135,7 +135,7 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 		}
 
 		if (!missingTypes.isEmpty()) {
-			listener.getConnection().disconnect(Component.literal("Server has KLib DataTypes that client does not:\n\n" + String.join("\n", missingTypes)));
+			ctx.disconnect("Server has KLib DataTypes that client does not:\n\n" + String.join("\n", missingTypes));
 			return;
 		}
 
@@ -148,7 +148,7 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 		}
 
 		if (!missingRegistries.isEmpty()) {
-			listener.getConnection().disconnect(Component.literal("Server has KLib CustomRegistries that client does not:\n\n" + String.join("\n", missingRegistries)));
+			ctx.disconnect("Server has KLib CustomRegistries that client does not:\n\n" + String.join("\n", missingRegistries));
 			return;
 		}
 
@@ -160,7 +160,7 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 
 		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
 
-		listener.send(new SyncKLibConfigDataResponsePayload(
+		ctx.send(new SyncKLibConfigDataResponsePayload(
 			PlatformHelper.INSTANCE.getPlatform()
 		));
 	}
@@ -170,6 +170,7 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 		var listener = (ClientPacketListener) ctx.listener();
 		boolean sharedScope = listener.getConnection().isMemoryConnection();
 		var registryAccess = listener.registryAccess();
+
 		var map = payload.values().stream().collect(Collectors.toMap(CustomRegistryValueInfo::registryId, Function.identity()));
 
 		for (var registry : CustomRegistry.ALL.values()) {
