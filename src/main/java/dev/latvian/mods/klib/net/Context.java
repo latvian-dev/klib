@@ -3,8 +3,11 @@ package dev.latvian.mods.klib.net;
 import dev.latvian.mods.klib.util.GameUtils;
 import dev.latvian.mods.klib.util.Side;
 import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
@@ -38,6 +41,8 @@ public interface Context {
 
 	void send(Packet<?> packet);
 
+	void send(CustomPacketPayload payload);
+
 	Player player();
 
 	default Level level() {
@@ -66,5 +71,11 @@ public interface Context {
 		} else {
 			throw new UnsupportedOperationException("Attempted to complete a configuration task outside of the server configuration phase!");
 		}
+	}
+
+	void disconnect(DisconnectionDetails details);
+
+	default void disconnect(Component component) {
+		disconnect(new DisconnectionDetails(component));
 	}
 }

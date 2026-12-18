@@ -4,7 +4,9 @@ import dev.latvian.mods.klib.util.Side;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
 
@@ -25,11 +27,21 @@ public record ClientContext(Minecraft mc, ClientCommonPacketListenerImpl listene
 	}
 
 	@Override
+	public void send(CustomPacketPayload payload) {
+		listener.send(payload);
+	}
+
+	@Override
 	public Player player() {
 		if (listener instanceof ClientPacketListener) {
 			return mc.player;
 		} else {
 			throw new IllegalStateException("player() is not available during client configuration stage");
 		}
+	}
+
+	@Override
+	public void disconnect(DisconnectionDetails details) {
+		listener.getConnection().disconnect(details);
 	}
 }

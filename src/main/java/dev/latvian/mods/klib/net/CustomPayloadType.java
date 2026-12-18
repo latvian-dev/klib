@@ -21,7 +21,6 @@ public record CustomPayloadType<T extends CustomPayload>(CustomPacketPayload.Typ
 		return create(ID.klib(path), streamCodec, origin);
 	}
 
-	@ApiStatus.Internal
 	public static <T extends CustomPayload> CustomPayloadType<T> vidlib(String path, StreamCodec<? extends ByteBuf, T> streamCodec) {
 		var origin = CodeOrigin.capture();
 		return create(ID.vidlib(path), streamCodec, origin);

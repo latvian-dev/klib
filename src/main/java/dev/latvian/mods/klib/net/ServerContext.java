@@ -1,7 +1,10 @@
 package dev.latvian.mods.klib.net;
 
 import dev.latvian.mods.klib.util.Side;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -25,11 +28,21 @@ public record ServerContext(MinecraftServer server, ServerCommonPacketListenerIm
 	}
 
 	@Override
+	public void send(CustomPacketPayload payload) {
+		listener.send(new ClientboundCustomPayloadPacket(payload));
+	}
+
+	@Override
 	public Player player() {
 		if (listener instanceof ServerGamePacketListenerImpl l) {
 			return l.player;
 		} else {
 			throw new IllegalStateException("player() is not available during server configuration stage");
 		}
+	}
+
+	@Override
+	public void disconnect(DisconnectionDetails details) {
+		listener.disconnect(details);
 	}
 }
