@@ -10,12 +10,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 import java.lang.annotation.ElementType;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -26,6 +28,7 @@ public interface KLibNet {
 	Map<Identifier, StreamCodec<? super RegistryFriendlyByteBuf, ?>> C2S_GAME_PACKETS = new Object2ObjectOpenHashMap<>();
 	Map<Identifier, StreamCodec<? super FriendlyByteBuf, ?>> S2C_CONFIG_PACKETS = new Object2ObjectOpenHashMap<>();
 	Map<Identifier, StreamCodec<? super RegistryFriendlyByteBuf, ?>> S2C_GAME_PACKETS = new Object2ObjectOpenHashMap<>();
+	MutableObject<BiConsumer<CustomPayload, Context>> PACKET_HANDLER = new MutableObject<>(CustomPayload::handleAsync);
 
 	static void registerTask(Function<Context, ConfigurationTask> task) {
 		CONFIG_TASKS.add(listener -> task.apply(new ServerContext(GameUtils.getServer(listener), listener)));

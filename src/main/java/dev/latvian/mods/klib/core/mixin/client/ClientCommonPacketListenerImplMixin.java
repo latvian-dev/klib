@@ -24,7 +24,7 @@ public class ClientCommonPacketListenerImplMixin {
 		var type = KLibNet.PAYLOAD_TYPES.get(packet.payload().type().id());
 
 		if (type != null) {
-			((CustomPayload) packet.payload()).handle(new ClientContext(minecraft, (ClientCommonPacketListenerImpl) (Object) this));
+			KLibNet.PACKET_HANDLER.get().accept((CustomPayload) packet.payload(), new ClientContext(minecraft, (ClientCommonPacketListenerImpl) (Object) this));
 			ci.cancel();
 		}
 	}

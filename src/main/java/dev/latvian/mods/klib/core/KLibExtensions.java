@@ -75,7 +75,7 @@ public class KLibExtensions {
 				var type = KLibNet.PAYLOAD_TYPES.get(packet.payload().type().id());
 
 				if (type != null) {
-					((CustomPayload) packet.payload()).handle(new ServerContext(GameUtils.getServer(listener), listener));
+					KLibNet.PACKET_HANDLER.get().accept((CustomPayload) packet.payload(), new ServerContext(GameUtils.getServer(listener), listener));
 					return true;
 				}
 
