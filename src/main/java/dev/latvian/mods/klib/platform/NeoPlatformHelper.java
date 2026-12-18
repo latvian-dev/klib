@@ -50,6 +50,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.modscan.ModAnnotation;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.jspecify.annotations.Nullable;
@@ -59,6 +60,7 @@ import java.lang.annotation.Annotation;
 import java.lang.annotation.ElementType;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -134,6 +136,23 @@ public class NeoPlatformHelper extends PlatformHelper {
 		}
 	}
 
+	private static Object fix(Object value) {
+		//noinspection UnstableApiUsage
+		if (value instanceof ModAnnotation.EnumHolder holder) {
+			return holder.value();
+		} else if (value instanceof List<?> list) {
+			var newList = new ArrayList<>(list.size());
+
+			for (var v : list) {
+				newList.add(fix(v));
+			}
+
+			return newList;
+		} else {
+			return value;
+		}
+	}
+
 	@Override
 	public void load(Class<? extends Annotation> annotation, Set<ElementType> elementTypes, ScannedAnnotationCallback callback) {
 		var annotationType = Type.getType(annotation);
@@ -155,7 +174,13 @@ public class NeoPlatformHelper extends PlatformHelper {
 									classLoader = gameLayer.findLoader(owningFile.getFile().getId());
 								}
 
-								callback.accept(mod.getModId(), classLoader, new ScannedAnnotation(ad.annotationType(), ad.targetType(), ad.clazz(), ad.memberName(), ad.annotationData()));
+								var data = new HashMap<String, Object>(ad.annotationData().size());
+
+								for (var entry : ad.annotationData().entrySet()) {
+									data.put(entry.getKey(), fix(entry.getValue()));
+								}
+
+								callback.accept(mod.getModId(), classLoader, new ScannedAnnotation(ad.annotationType(), ad.targetType(), ad.clazz(), ad.memberName(), data));
 							} catch (Throwable ex) {
 								throw new RuntimeException("Failed to process @" + annotation.getSimpleName() + " on " + ad.clazz().getClassName() + " in '" + mod.getDisplayName() + "' mod", ex);
 							}

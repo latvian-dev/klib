@@ -2,7 +2,6 @@ package dev.latvian.mods.klib.core.mixin.neoforge;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.datafixers.util.Pair;
 import dev.latvian.mods.klib.core.api.KLibBridge;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +17,7 @@ public class ServerboundCustomPayloadPacketMixin {
 		var codec = KLibBridge.c2sConfigPackets.get(id);
 
 		if (codec != null) {
-			return (StreamCodec) ((Pair) codec).getFirst();
+			return (StreamCodec) codec;
 		}
 
 		return original.call(id, maxPayloadSize);
@@ -29,7 +28,7 @@ public class ServerboundCustomPayloadPacketMixin {
 		var codec = KLibBridge.c2sGamePackets.get(id);
 
 		if (codec != null) {
-			return (StreamCodec) ((Pair) codec).getFirst();
+			return (StreamCodec) codec;
 		}
 
 		return original.call(id, maxPayloadSize);

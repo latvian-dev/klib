@@ -17,6 +17,9 @@ import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.interpolation.Interpolation;
 import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.kvector.KVector;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataPayload;
+import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
 import dev.latvian.mods.klib.net.VanillaKLibByteBuf;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryCollector;
@@ -285,5 +288,11 @@ public class PlatformHelper {
 
 	public void collectVolumeTypes(CustomRegistryTypeCollector<Volume> registry) {
 		Volume.builtInTypes(registry);
+	}
+
+	public void handleConfigSync(SyncKLibConfigDataPayload payload, Context ctx) {
+	}
+
+	public void handleGameSync(SyncKLibGameDataPayload payload, Context ctx) {
 	}
 }

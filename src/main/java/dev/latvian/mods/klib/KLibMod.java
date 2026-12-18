@@ -4,7 +4,6 @@ import dev.latvian.mods.klib.command.KLibCommandArgumentTypes;
 import dev.latvian.mods.klib.core.KLibExtensions;
 import dev.latvian.mods.klib.core.api.KLibBridge;
 import dev.latvian.mods.klib.gradient.GradientImageLoader;
-import dev.latvian.mods.klib.net.KLibNet;
 import dev.latvian.mods.klib.platform.NeoPlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.RefType;
@@ -44,7 +43,6 @@ public class KLibMod {
 		KLib.VERSION = mod.getModInfo().getVersion().toString();
 		KLibCommandArgumentTypes.REGISTRY.register(bus);
 		KLibBuiltInRegistries.init();
-		KLibNet.init();
 	}
 
 	@SubscribeEvent

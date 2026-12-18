@@ -6,12 +6,10 @@ import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
-import dev.latvian.mods.klib.util.GameUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ConfigurationTask;
-import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 
 import java.util.ArrayList;
 import java.util.function.Consumer;
@@ -22,8 +20,8 @@ public class SyncKLibDataTask implements ConfigurationTask {
 	public final MinecraftServer server;
 	public final PlatformType platformType;
 
-	public SyncKLibDataTask(ServerConfigurationPacketListenerImpl listener) {
-		this.server = GameUtils.getServer(listener);
+	public SyncKLibDataTask(Context ctx) {
+		this.server = ctx.server();
 		this.platformType = PlatformHelper.INSTANCE.getPlatform();
 	}
 

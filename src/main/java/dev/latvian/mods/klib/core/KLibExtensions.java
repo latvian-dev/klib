@@ -7,12 +7,17 @@ import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.core.api.KLibObject;
 import dev.latvian.mods.klib.interpolation.WrappedEasingType;
+import dev.latvian.mods.klib.net.CustomPayload;
 import dev.latvian.mods.klib.net.KLibNet;
+import dev.latvian.mods.klib.net.ServerContext;
+import dev.latvian.mods.klib.util.GameUtils;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -23,6 +28,7 @@ import java.lang.invoke.MethodType;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -65,6 +71,16 @@ public class KLibExtensions {
 			lookup.findStaticVarHandle(b, "c2sGamePackets", Map.class).set(KLibNet.C2S_GAME_PACKETS);
 			lookup.findStaticVarHandle(b, "s2cConfigPackets", Map.class).set(KLibNet.S2C_CONFIG_PACKETS);
 			lookup.findStaticVarHandle(b, "s2cGamePackets", Map.class).set(KLibNet.S2C_GAME_PACKETS);
+			lookup.findStaticVarHandle(b, "handleServerPacket", BiPredicate.class).set((BiPredicate<ServerboundCustomPayloadPacket, ServerCommonPacketListenerImpl>) (packet, listener) -> {
+				var type = KLibNet.PAYLOAD_TYPES.get(packet.payload().type().id());
+
+				if (type != null) {
+					((CustomPayload) packet.payload()).handle(new ServerContext(GameUtils.getServer(listener), listener));
+					return true;
+				}
+
+				return false;
+			});
 			lookup.findStaticVarHandle(b, "easingTypeCodec", UnaryOperator.class).set(WrappedEasingType.wrap());
 			lookup.findStaticVarHandle(b, "setWeatherParameters", Function5.class).set(setWeatherParameters);
 			lookup.findStaticVarHandle(b, "setGameRule", Function4.class).set(setGameRule);

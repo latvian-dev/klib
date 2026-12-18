@@ -47,6 +47,7 @@ import dev.latvian.mods.klib.util.Hex64;
 import dev.latvian.mods.klib.util.IntOrUUID;
 import dev.latvian.mods.klib.util.ParsedEntitySelector;
 import dev.latvian.mods.klib.util.ScreenCorner;
+import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.klib.util.SpreadType;
 import dev.latvian.mods.klib.util.Timestamp;
@@ -257,6 +258,7 @@ public interface DataTypes {
 		registry.register(TransparencyLevel.DATA_TYPE);
 		registry.register(PlatformType.DATA_TYPE);
 		registry.register(DebugColorBlocks.DATA_TYPE);
+		registry.register(Side.DATA_TYPE);
 	}
 
 	static void registerCommandInfos(DataTypeCommandInfoRegistry registry) {

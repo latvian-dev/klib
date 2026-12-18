@@ -1,9 +1,24 @@
 package dev.latvian.mods.klib.platform;
 
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
+import dev.latvian.mods.klib.data.DataType;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataPayload;
+import dev.latvian.mods.klib.net.SyncKLibConfigDataResponsePayload;
+import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
+import dev.latvian.mods.klib.registry.CustomRegistry;
+import dev.latvian.mods.klib.registry.CustomRegistryMetaInfo;
+import dev.latvian.mods.klib.registry.CustomRegistryUpdateCallback;
+import dev.latvian.mods.klib.registry.CustomRegistryValueInfo;
+import dev.latvian.mods.klib.util.Cast;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +32,9 @@ import net.neoforged.neoforge.client.ClientCommandSourceStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class NeoClientPlatformHelper extends NeoPlatformHelper {
@@ -97,6 +115,66 @@ public class NeoClientPlatformHelper extends NeoPlatformHelper {
 			);
 		} else {
 			return super.createGenericCommandSourceStack(level);
+		}
+	}
+
+	@Override
+	public void handleConfigSync(SyncKLibConfigDataPayload payload, Context ctx) {
+		var listener = (ClientConfigurationPacketListenerImpl) ctx.listener();
+		boolean sharedScope = listener.getConnection().isMemoryConnection();
+		var registryAccess = listener.receivedRegistries;
+		var map = payload.registries().stream().collect(Collectors.toMap(CustomRegistryMetaInfo::registryId, Function.identity()));
+
+		var dataTypes = new ReferenceOpenHashSet<>(DataType.getAll().stream().map(DataType::key).toList());
+		var missingTypes = new ArrayList<String>();
+
+		for (var dataType : payload.dataTypes()) {
+			if (!dataTypes.contains(dataType)) {
+				missingTypes.add(dataType);
+			}
+		}
+
+		if (!missingTypes.isEmpty()) {
+			listener.getConnection().disconnect(Component.literal("Server has KLib DataTypes that client does not:\n\n" + String.join("\n", missingTypes)));
+			return;
+		}
+
+		var missingRegistries = new ArrayList<String>();
+
+		for (var registry : payload.registries()) {
+			if (!CustomRegistry.ALL.containsKey(registry.registryId())) {
+				missingRegistries.add(registry.registryId());
+			}
+		}
+
+		if (!missingRegistries.isEmpty()) {
+			listener.getConnection().disconnect(Component.literal("Server has KLib CustomRegistries that client does not:\n\n" + String.join("\n", missingRegistries)));
+			return;
+		}
+
+		for (var registry : CustomRegistry.ALL.values()) {
+			var info = map.get(registry.registryId());
+			registry.readMeta(Cast.to(info));
+			registry.readValues(List.of(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_CONFIG, sharedScope);
+		}
+
+		KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS = registryAccess;
+
+		listener.send(new SyncKLibConfigDataResponsePayload(
+			PlatformHelper.INSTANCE.getPlatform()
+		));
+	}
+
+	@Override
+	public void handleGameSync(SyncKLibGameDataPayload payload, Context ctx) {
+		var listener = (ClientPacketListener) ctx.listener();
+		boolean sharedScope = listener.getConnection().isMemoryConnection();
+		var registryAccess = listener.registryAccess();
+		var map = payload.values().stream().collect(Collectors.toMap(CustomRegistryValueInfo::registryId, Function.identity()));
+
+		for (var registry : CustomRegistry.ALL.values()) {
+			var info = map.get(registry.registryId());
+			registry.readValues(info == null ? List.of() : info.valueInfos(), registryAccess, payload.platformType(), CustomRegistryUpdateCallback.Type.REMOTE_PLAY, sharedScope);
 		}
 	}
 }

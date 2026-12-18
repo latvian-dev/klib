@@ -13,6 +13,7 @@ import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.interpolation.Interpolation;
 import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.kvector.KVector;
+import dev.latvian.mods.klib.net.KLibNet;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.klib.net.SyncKLibGameDataPayload;
@@ -42,6 +43,7 @@ public class KLib {
 		DataType.registerAll(platform::collectDataTypes);
 		CustomRegistry.registerAll(platform::collectCustomRegistries);
 		DataTypeCommandInfoRegistry.registerAll(platform::collectDataTypeCommandInfos);
+		KLibNet.init();
 	}
 
 	public static void builtInRegistries(CustomRegistryCollector registry) {

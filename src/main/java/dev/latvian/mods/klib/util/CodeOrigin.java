@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 public record CodeOrigin(List<Entry> entries) {
 	public record Entry(String fullLine, String file, String method, int line) {
 		public static final Entry UNKNOWN = new Entry("Unknown Source", "", "", -1);
+		public static final Entry DEFAULT_END = new Entry("Unknown Source", "CodeOrigin.java", "capture", 46);
 
 		public Entry(String file, String method) {
 			this(method + "(" + file + ")", file, method, -1);
@@ -42,11 +43,11 @@ public record CodeOrigin(List<Entry> entries) {
 
 	public static final CodeOrigin UNKNOWN = new CodeOrigin(List.of());
 
-	public static CodeOrigin capture(int start, int maxSize, @Nullable Predicate<Entry> stop) {
-		var list = new ArrayList<Entry>(3);
+	public static CodeOrigin capture(int startIndex, @Nullable Entry end, int maxSize, @Nullable Predicate<Entry> stop) {
+		List<Entry> list = new ArrayList<>(3);
 		var stackTrace = new RuntimeException().getStackTrace();
 
-		for (int i = start + 1; i < stackTrace.length; i++) {
+		for (int i = startIndex; i < stackTrace.length; i++) {
 			var line = stackTrace[i];
 
 			if (line != null && line.getLineNumber() >= 0 && line.getFileName() != null) {
@@ -68,19 +69,27 @@ public record CodeOrigin(List<Entry> entries) {
 					break;
 				} else {
 					list.add(entry);
-
-					if (list.size() >= maxSize) {
-						break;
-					}
 				}
 			}
 		}
 
-		return list.isEmpty() ? UNKNOWN : new CodeOrigin(List.copyOf(list));
+		if (list.size() > maxSize) {
+			list = list.subList(0, maxSize - 1);
+		}
+
+		if (list.isEmpty()) {
+			return UNKNOWN;
+		} else {
+			return new CodeOrigin(List.copyOf(list));
+		}
+	}
+
+	public static CodeOrigin capture(@Nullable Entry end, int maxSize, @Nullable Predicate<Entry> stop) {
+		return capture(3, end, maxSize, stop);
 	}
 
 	public static CodeOrigin capture() {
-		return capture(2, 3, null);
+		return capture(3, Entry.DEFAULT_END, 3, null);
 	}
 
 	@Override
