@@ -1,5 +1,7 @@
 package dev.latvian.mods.klib.core.mixin.neoforge;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.latvian.mods.klib.core.api.KLibBridge;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
@@ -38,5 +40,10 @@ public abstract class NetworkRegistryMixin {
 		if (klib$hasChannel(flow, protocol, id)) {
 			cir.setReturnValue(null);
 		}
+	}
+
+	@ModifyExpressionValue(method = "lambda$filterGameBundlePackets$0", at = @At(value = "INVOKE", target = "Ljava/util/Map;containsKey(Ljava/lang/Object;)Z"))
+	private static boolean klib$filterGameBundlePackets(boolean original, @Local(name = "id") Identifier id) {
+		return original || KLibBridge.c2sGamePackets.containsKey(id);
 	}
 }
