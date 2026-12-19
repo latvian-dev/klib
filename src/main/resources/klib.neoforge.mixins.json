@@ -6,6 +6,7 @@
 	"mixins": [
 		"ChunkMapMixin",
 		"ConditionalOpsMixin",
+		"EasingTypeMixin",
 		"EnumArgumentMixin",
 		"MinecraftServerMixin",
 		"NetworkRegistryMixin",
