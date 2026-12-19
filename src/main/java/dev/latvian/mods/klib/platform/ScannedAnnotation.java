@@ -8,7 +8,7 @@ import org.objectweb.asm.Type;
 import java.lang.annotation.ElementType;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -56,22 +56,45 @@ public record ScannedAnnotation(
 			return defaultValues;
 		}
 
-		var values = new ArrayList<E>();
-
-		@SuppressWarnings("unchecked")
-		var list = ((List<String>) typeData);
+		var set = EnumSet.noneOf(enumClass);
 		var constants = enumClass.getEnumConstants();
 
-		for (var holder : list) {
-			for (var e : constants) {
-				if (e.name().equals(holder)) {
-					values.add(e);
-					break;
+		if (typeData.getClass().isArray() && typeData.getClass().componentType() == enumClass) {
+			//noinspection unchecked
+			set.addAll(Arrays.asList((E[]) typeData));
+		} else if (typeData.getClass().isArray() && typeData.getClass().componentType() == String.class) {
+			exit:
+			for (var v : (String[]) typeData) {
+				for (var e : constants) {
+					if (e.name().equals(v)) {
+						set.add(e);
+						continue exit;
+					}
+				}
+
+				throw new IllegalArgumentException("Unknown enum constant " + v);
+			}
+		} else if (typeData instanceof List<?> list) {
+			exit:
+			for (var v : list) {
+				if (enumClass.isInstance(v)) {
+					set.add((E) v);
+				} else {
+					for (var e : constants) {
+						if (e.name().equals(v)) {
+							set.add(e);
+							continue exit;
+						}
+					}
+
+					throw new IllegalArgumentException("Unknown enum constant " + v);
 				}
 			}
+		} else {
+			throw new IllegalArgumentException("Unable to parse " + typeData + " as an enum set");
 		}
 
-		return EnumSet.copyOf(values);
+		return set;
 	}
 
 	public Method getMethod(Class<?> initializedClass, ClassLoader classLoader) throws Exception {
