@@ -1,5 +1,6 @@
 package dev.latvian.mods.klib.net;
 
+import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.util.GameUtils;
 import dev.latvian.mods.klib.util.Side;
 import net.minecraft.network.ConnectionProtocol;
@@ -16,9 +17,6 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 public interface Context {
 	Side side();
@@ -50,15 +48,7 @@ public interface Context {
 	}
 
 	default void sync(Runnable task) {
-		eventLoop().execute(task);
-	}
-
-	default CompletableFuture<Void> syncFuture(Runnable task) {
-		return eventLoop().submit(task);
-	}
-
-	default <T> CompletableFuture<T> syncFuture(Supplier<T> task) {
-		return eventLoop().submit(task);
+		PlatformHelper.INSTANCE.handleSync(eventLoop(), task);
 	}
 
 	default boolean isAdmin() {

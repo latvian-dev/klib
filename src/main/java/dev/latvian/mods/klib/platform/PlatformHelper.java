@@ -290,6 +290,10 @@ public class PlatformHelper {
 		Volume.builtInTypes(registry);
 	}
 
+	public void handleSync(ReentrantBlockableEventLoop<?> eventLoop, Runnable task) {
+		eventLoop.execute(task);
+	}
+
 	public void handleConfigSync(SyncKLibConfigDataPayload payload, Context ctx) {
 	}
 
