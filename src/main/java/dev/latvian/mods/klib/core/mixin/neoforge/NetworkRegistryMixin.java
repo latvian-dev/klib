@@ -44,6 +44,6 @@ public abstract class NetworkRegistryMixin {
 
 	@ModifyExpressionValue(method = "lambda$filterGameBundlePackets$0", at = @At(value = "INVOKE", target = "Ljava/util/Map;containsKey(Ljava/lang/Object;)Z"))
 	private static boolean klib$filterGameBundlePackets(boolean original, @Local(name = "id") Identifier id) {
-		return original || KLibBridge.c2sGamePackets.containsKey(id);
+		return original || KLibBridge.s2cGamePackets.containsKey(id);
 	}
 }
